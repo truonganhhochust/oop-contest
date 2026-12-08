@@ -3,37 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cuộc thi Python hướng đối tượng - OOP Contest</title>
+  <title>Cuộc thi Python hướng đối tượng</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <!-- CodeMirror 5 for Python Syntax Highlighting & Editing -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-  <!-- Marked.js for Markdown Rendering -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <!-- JSZip for loading oop_contest_giangvien.zip directly in browser -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- JSZip for extracting oop_contest_giangvien.zip -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <!-- Pyodide (Real Python 3.11 in WebAssembly) -->
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+  <!-- Marked.js for clean Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Pyodide for real in-browser Python 3 execution -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f3f6f9;
-      color: #1e293b;
     }
-
-    /* Custom Scrollbars */
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-ligatures: none;
+    }
+    /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
@@ -45,160 +40,220 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-
-    /* CodeMirror Styling to match clean IDE look */
-    .CodeMirror {
-      font-family: 'JetBrains Mono', monospace !important;
-      font-size: 13.5px;
-      line-height: 1.6;
-      height: 100% !important;
-      background: #ffffff;
-      color: #0f172a;
+    /* Metallic 3D-like status orbs matching reference screenshot */
+    .orb-gray {
+      background: radial-gradient(circle at 35% 30%, #f1f5f9, #94a3b8 70%, #64748b);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 1px 2px rgba(15,23,42,0.15);
     }
-    .CodeMirror-gutters {
-      background-color: #f8fafc;
-      border-right: 1px solid #e2e8f0;
-      padding-right: 4px;
+    .orb-amber {
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 70%, #b45309);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 1px 2px rgba(180,83,9,0.25);
     }
-    .CodeMirror-linenumber {
-      color: #94a3b8;
-      font-size: 12px;
+    .orb-green {
+      background: radial-gradient(circle at 35% 30%, #bbf7d0, #22c55e 70%, #15803d);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 1px 2px rgba(21,128,61,0.25);
     }
-    .cm-s-default .cm-keyword { color: #0284c7; font-weight: 600; }
-    .cm-s-default .cm-def { color: #2563eb; font-weight: 600; }
-    .cm-s-default .cm-string { color: #059669; }
-    .cm-s-default .cm-number { color: #d97706; }
-    .cm-s-default .cm-comment { color: #64748b; font-style: italic; }
-    .cm-s-default .cm-builtin { color: #7c3aed; }
-
-    /* Problem Statement Markdown Styling */
-    .markdown-body h1 {
+    /* Markdown content styling */
+    .md-body h1 {
       font-size: 1.45rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 0.35rem;
+      line-height: 1.3;
+    }
+    .md-body h2 {
+      font-size: 1.08rem;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 0.25rem;
+      margin-top: 1.35rem;
+      margin-bottom: 0.55rem;
     }
-    .markdown-body h2 {
-      font-size: 1.05rem;
+    .md-body h3 {
+      font-size: 0.98rem;
       font-weight: 700;
-      color: #0f172a;
-      margin-top: 1.25rem;
-      margin-bottom: 0.5rem;
+      color: #1e293b;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
     }
-    .markdown-body p {
+    .md-body p {
+      color: #334155;
       font-size: 0.925rem;
       line-height: 1.65;
-      color: #334155;
       margin-bottom: 0.75rem;
     }
-    .markdown-body ul, .markdown-body ol {
+    .md-body ul, .md-body ol {
       margin-left: 1.25rem;
       margin-bottom: 0.85rem;
-      font-size: 0.925rem;
       color: #334155;
+      font-size: 0.925rem;
+      line-height: 1.65;
     }
-    .markdown-body li {
-      margin-bottom: 0.4rem;
-      line-height: 1.6;
-    }
-    .markdown-body code {
+    .md-body ul { list-style-type: disc; }
+    .md-body ol { list-style-type: decimal; }
+    .md-body li { margin-bottom: 0.35rem; }
+    .md-body code:not(pre code) {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       background-color: #f1f5f9;
       color: #0f172a;
-      padding: 0.15rem 0.35rem;
-      border-radius: 0.3rem;
+      padding: 0.14rem 0.38rem;
+      border-radius: 0.35rem;
       border: 1px solid #e2e8f0;
     }
-    .markdown-body pre {
+    .md-body pre {
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 0.6rem;
+      border-radius: 0.65rem;
       padding: 0.85rem 1rem;
       overflow-x: auto;
       margin-top: 0.5rem;
       margin-bottom: 1rem;
     }
-    .markdown-body pre code {
+    .md-body pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #1e293b;
       background: transparent;
       border: none;
       padding: 0;
-      font-size: 0.84rem;
-      color: #1e293b;
-      line-height: 1.55;
     }
-    .markdown-body strong {
+    .md-body strong {
+      font-weight: 700;
       color: #0f172a;
+    }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.875rem;
+    }
+    .md-body th, .md-body td {
+      border: 1px solid #e2e8f0;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    .md-body th {
+      background-color: #f8fafc;
       font-weight: 600;
     }
-
-    /* Status Orb Badges */
-    .orb-gray {
-      background: radial-gradient(circle at 35% 35%, #e2e8f0, #94a3b8);
-      box-shadow: inset 0 -1px 2px rgba(0,0,0,0.15);
+    /* Synchronized Line Number Editor */
+    .editor-wrapper {
+      display: flex;
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #ffffff;
     }
-    .orb-amber {
-      background: radial-gradient(circle at 35% 35%, #fde047, #f59e0b);
-      box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+    .line-numbers {
+      width: 48px;
+      padding: 14px 8px 14px 0;
+      text-align: right;
+      background-color: #f8fafc;
+      border-right: 1px solid #e2e8f0;
+      color: #94a3b8;
+      font-size: 13.5px;
+      line-height: 1.6;
+      user-select: none;
+      overflow: hidden;
+      flex-shrink: 0;
     }
-    .orb-green {
-      background: radial-gradient(circle at 35% 35%, #86efac, #16a34a);
-      box-shadow: 0 0 6px rgba(22, 163, 74, 0.4);
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 14px 16px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #0f172a;
+      background: transparent;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+<body class="bg-[#eef2f6] text-slate-800 h-screen flex flex-col overflow-hidden select-none sm:select-auto">
 
-  <!-- TOP NAVIGATION BAR (Matches Reference Screenshot) -->
-  <header class="bg-[#0070c0] text-white h-13 min-h-[52px] px-3 sm:px-5 flex items-center justify-between shadow-sm z-20 shrink-0">
-    <!-- Left: Logo, Contest Name, Student Badge, Score -->
+  <!-- TOP HEADER BAR (No Countdown Timer) -->
+  <header class="bg-[#0072c6] text-white min-h-[54px] px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-sm z-30 shrink-0">
+    <!-- Left: App Title, Student Badge, Live Score -->
     <div class="flex items-center gap-2.5 sm:gap-4 overflow-x-auto no-scrollbar">
       <div class="flex items-center gap-2 shrink-0">
-        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center border border-white/25 shadow-inner">
+        <div class="w-7 h-7 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center shadow-inner">
           <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4.5l4.5 2.25v3.5L12 14.5l-4.5-2.25v-3.5L12 6.5z"/>
           </svg>
         </div>
-        <span class="font-bold text-sm sm:text-base tracking-tight whitespace-nowrap">Cuộc thi Python hướng đối tượng</span>
+        <span class="font-bold text-sm sm:text-[15px] tracking-tight whitespace-nowrap">Cuộc thi Python hướng đối tượng</span>
       </div>
 
-      <!-- Editable Student Info Pill -->
-      <button id="studentBadgeBtn" title="Nhấn để sửa tên & MSSV"
+      <!-- Editable User Pill -->
+      <button id="editProfileBtn" title="Nhấn để chỉnh sửa họ tên & MSSV"
         class="hidden md:flex items-center gap-1.5 bg-[#005a9e] hover:bg-[#004c87] transition px-3 py-1 rounded-full text-xs font-medium border border-white/15 cursor-pointer shrink-0">
-        <span id="studentDisplay">Nguyễn Trọng Trường Anh • 202610035</span>
+        <span id="profileDisplay">Nguyễn Trọng Trường Anh · 202610035</span>
         <svg class="w-3 h-3 opacity-75" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
         </svg>
       </button>
 
-      <!-- Total Score & Solved Progress -->
+      <!-- Live Score & Solved Summary -->
       <div class="flex items-center gap-3 text-xs sm:text-sm shrink-0">
-        <div>
+        <div class="whitespace-nowrap">
           <span class="text-sky-100">Điểm</span>
           <span id="totalScoreDisplay" class="font-bold text-white ml-0.5">0,0</span>
-          <span id="maxScoreDisplay" class="text-sky-200 text-xs">/210</span>
+          <span id="maxScoreDisplay" class="text-sky-200 text-xs">/200</span>
         </div>
-        <div class="hidden lg:block text-sky-100">
-          Hoàn thành <span id="solvedCountDisplay" class="font-bold text-white">0/13</span>
+        <div class="hidden sm:block text-sky-100 whitespace-nowrap">
+          Đã xong <span id="solvedCountDisplay" class="font-bold text-white">0/13</span>
         </div>
       </div>
     </div>
 
-    <!-- Right: Zip Loader, Download Offline HTML -->
-    <div class="flex items-center gap-2 shrink-0">
-      <!-- Load ZIP Button -->
-      <label for="zipUploadInput"
+    <!-- Right: Action Controls (Load ZIP, Backup/Restore JSON, Download Offline HTML) -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Load ZIP Dataset -->
+      <label for="zipInput" title="Nạp bộ đề từ tệp oop_contest_giangvien.zip"
         class="flex items-center gap-1.5 bg-[#fde047] hover:bg-[#facc15] text-slate-900 font-semibold text-xs px-3 py-1.5 rounded-full shadow-sm transition cursor-pointer whitespace-nowrap">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
         </svg>
         <span>Nạp file .zip</span>
       </label>
-      <input type="file" id="zipUploadInput" accept=".zip" class="hidden" />
+      <input type="file" id="zipInput" accept=".zip" class="hidden" />
 
-      <!-- Export Standalone HTML Button -->
-      <button id="downloadHtmlBtn" title="Tải về file HTML để chạy offline trên máy"
-        class="hidden md:flex items-center gap-1.5 bg-white text-[#0070c0] hover:bg-sky-50 font-semibold text-xs px-3 py-1.5 rounded-full shadow-sm transition cursor-pointer whitespace-nowrap">
+      <!-- Export JSON Backup -->
+      <button id="exportJsonBtn" title="Tải về tệp sao lưu (.json) chứa toàn bộ code & điểm số"
+        class="flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs px-2.5 py-1.5 rounded-full border border-white/20 transition cursor-pointer whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+        </svg>
+        <span>Sao lưu</span>
+      </button>
+
+      <!-- Import JSON Backup -->
+      <label for="importJsonInput" title="Khôi phục bài làm từ tệp sao lưu (.json)"
+        class="flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs px-2.5 py-1.5 rounded-full border border-white/20 transition cursor-pointer whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        <span>Khôi phục</span>
+      </label>
+      <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+
+      <!-- Download Offline HTML -->
+      <button id="downloadHtmlBtn" title="Tải trang web về dưới dạng file .html độc lập (đổi tên thành index.html để đưa lên GitHub Pages)"
+        class="hidden sm:flex items-center gap-1.5 bg-white text-[#0072c6] hover:bg-sky-50 font-semibold text-xs px-3 py-1.5 rounded-full shadow-sm transition cursor-pointer whitespace-nowrap">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
         </svg>
@@ -207,150 +262,153 @@
     </div>
   </header>
 
-  <!-- MOBILE TAB SWITCHER (Visible only on small screens) -->
-  <div class="flex lg:hidden bg-white border-b border-slate-200 text-xs font-semibold shrink-0">
-    <button data-mobile-tab="list" class="mobile-tab-btn flex-1 py-2.5 text-center border-b-2 border-[#0070c0] text-[#0070c0]">
-      Danh sách (13)
+  <!-- MOBILE NAVIGATION TABS (Shown on screens < 1024px) -->
+  <nav class="lg:hidden flex bg-white border-b border-slate-200 px-2 py-1.5 gap-1.5 shrink-0">
+    <button data-mobile-tab="problems" class="mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-sky-100 text-sky-800 transition">
+      Danh sách bài
     </button>
-    <button data-mobile-tab="problem" class="mobile-tab-btn flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500">
+    <button data-mobile-tab="statement" class="mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition">
       Đề bài
     </button>
-    <button data-mobile-tab="editor" class="mobile-tab-btn flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500">
+    <button data-mobile-tab="editor" class="mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition">
       Code & Chấm bài
     </button>
-  </div>
+  </nav>
 
-  <!-- MAIN 3-COLUMN WORKSPACE -->
-  <main class="flex-1 flex overflow-hidden p-2 sm:p-2.5 gap-2.5">
+  <!-- MAIN THREE-COLUMN WORKSPACE -->
+  <main class="flex-1 flex flex-col lg:flex-row gap-2.5 p-2.5 overflow-hidden">
 
-    <!-- COLUMN 1: PROBLEM LIST SIDEBAR -->
-    <aside id="col-list" class="w-full lg:w-[235px] xl:w-[250px] bg-white rounded-xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden shrink-0">
-      <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Danh sách bài</span>
-        <span id="datasetSourceBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">Bộ chuẩn 13 bài</span>
+    <!-- COLUMN 1: LEFT SIDEBAR (Problem List grouped by Level 1, Level 2, Level 3) -->
+    <aside id="col-problems" class="w-full lg:w-[250px] xl:w-[270px] bg-white rounded-xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden shrink-0 h-full">
+      <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Danh sách bài tập</span>
+        <span id="datasetBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600">Mặc định</span>
       </div>
       <div id="problemListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-4">
-        <!-- Rendered dynamically by JS -->
+        <!-- Populated dynamically by JS -->
       </div>
     </aside>
 
-    <!-- COLUMN 2: PROBLEM STATEMENT -->
-    <section id="col-problem" class="hidden lg:flex flex-1 min-w-[320px] max-w-[44%] bg-white rounded-xl border border-slate-200/90 shadow-sm flex-col overflow-hidden">
-      <!-- Problem Header -->
-      <div class="px-5 pt-4 pb-3 border-b border-slate-100 shrink-0">
-        <div class="flex items-start justify-between gap-2">
-          <h1 id="problemTitle" class="text-xl font-bold text-slate-900 tracking-tight">L1_01 – Phân số</h1>
-          <span id="problemScorePill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">0 / 10 điểm</span>
+    <!-- COLUMN 2: MIDDLE PANEL (Problem Statement) -->
+    <section id="col-statement" class="hidden lg:flex flex-1 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-sm flex-col overflow-hidden h-full">
+      <div class="flex-1 overflow-y-auto px-5 sm:px-7 py-5">
+        <!-- Problem Header Metadata -->
+        <div class="mb-4 pb-3 border-b border-slate-100">
+          <h1 id="problemTitleDisplay" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-1.5">
+            L1_01 – Phân số
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 italic">
+            <span id="problemMetaDisplay">Level 1 · 10 điểm</span>
+            <span>·</span>
+            <span>Nộp file <code class="not-italic font-mono-code bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded border border-slate-200">solution.py</code></span>
+          </div>
         </div>
-        <div id="problemMeta" class="text-xs italic text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
-          <span>Level 1</span>
-          <span>•</span>
-          <span>10 điểm</span>
-          <span>•</span>
-          <span>Nộp file <code class="not-italic bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono text-[11px]">solution.py</code></span>
-        </div>
-      </div>
 
-      <!-- Problem Statement Content -->
-      <div id="problemStatementBody" class="flex-1 overflow-y-auto px-5 py-4 markdown-body select-text">
-        <!-- Rendered Markdown -->
+        <!-- Rendered Markdown Body -->
+        <article id="problemStatementBody" class="md-body select-text">
+          <!-- Rendered statement.md -->
+        </article>
       </div>
     </section>
 
-    <!-- COLUMN 3: CODE EDITOR & TEST CONSOLE -->
-    <section id="col-editor" class="hidden lg:flex flex-1 flex-col bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+    <!-- COLUMN 3: RIGHT PANEL (Code Editor & Output Console) -->
+    <section id="col-editor" class="hidden lg:flex flex-1 lg:max-w-[48%] xl:max-w-[50%] min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-sm flex-col overflow-hidden h-full">
+
       <!-- Editor Toolbar -->
-      <div class="px-3.5 py-2 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2">
+      <div class="px-3.5 py-2 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- Run Sample Tests Button -->
-          <button id="runSampleBtn"
-            class="flex items-center gap-1.5 bg-[#0077cc] hover:bg-[#0062a8] active:scale-[0.99] text-white font-semibold text-xs sm:text-[13px] px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer disabled:opacity-50">
-            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <span>Chạy thử</span>
+          <button id="runSampleBtn" title="Chạy thử các test công khai (Ctrl + Enter)"
+            class="flex items-center gap-1.5 bg-[#0072c6] hover:bg-[#005fa6] active:scale-[0.99] text-white font-semibold text-xs sm:text-[13px] px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+            <span>▶ Chạy thử</span>
           </button>
 
           <!-- Submit Full Tests Button -->
-          <button id="submitBtn"
-            class="flex items-center gap-1.5 bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.99] text-white font-semibold text-xs sm:text-[13px] px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer disabled:opacity-50">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <span>Nộp bài</span>
+          <button id="submitBtn" title="Nộp bài và chấm toàn bộ test (Ctrl + Shift + Enter)"
+            class="flex items-center gap-1.5 bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.99] text-white font-semibold text-xs sm:text-[13px] px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+            <span>📋 Nộp bài</span>
           </button>
 
-          <!-- Reset Starter Code Button -->
-          <button id="resetCodeBtn"
+          <!-- Reset Starter Code -->
+          <button id="resetStarterBtn" title="Đặt lại code về khung mẫu ban đầu"
             class="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
             Khôi phục code ban đầu
           </button>
         </div>
 
-        <!-- Pyodide Engine Status -->
-        <div class="flex items-center gap-2 text-xs">
-          <span id="pyodideStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="pyodideStatusText" class="text-slate-500 font-medium">Đang khởi tạo Python...</span>
+        <!-- Status Badges (Auto-save + Pyodide Engine) -->
+        <div class="flex items-center gap-2.5 text-xs">
+          <span id="autoSaveStatus" class="inline-flex items-center gap-1 text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">
+            <span>✓ Đã lưu tự động</span>
+          </span>
+          <span id="pyodideStatus" class="inline-flex items-center gap-1.5 text-amber-600 font-medium">
+            <span id="pyodideDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="pyodideText">Đang tải Python...</span>
+          </span>
         </div>
       </div>
 
-      <!-- CodeMirror Editor Area -->
-      <div class="flex-1 min-h-[220px] relative overflow-hidden">
-        <textarea id="codeEditorTextarea"></textarea>
+      <!-- Code Editor Area with Synchronized Line Numbers -->
+      <div class="editor-wrapper">
+        <div id="lineNumbers" class="line-numbers font-mono-code">1</div>
+        <textarea id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+          class="code-textarea font-mono-code"
+          placeholder="# Viết giải pháp Python của bạn tại đây..."></textarea>
       </div>
 
-      <!-- Resizable Divider -->
-      <div id="consoleResizer" class="h-1.5 bg-slate-100 hover:bg-sky-200 border-y border-slate-200 cursor-row-resize flex items-center justify-center transition shrink-0">
-        <div class="w-8 h-0.5 bg-slate-300 rounded-full"></div>
-      </div>
-
-      <!-- Output / Grading Console -->
-      <div id="consolePanel" class="h-[225px] min-h-[120px] max-h-[65%] bg-slate-50/60 flex flex-col overflow-hidden shrink-0">
-        <div class="px-4 py-1.5 bg-slate-100/80 border-b border-slate-200/80 flex items-center justify-between text-xs shrink-0">
-          <span class="font-semibold text-slate-600">Kết quả kiểm thử</span>
-          <div class="flex items-center gap-3">
-            <span id="consoleSummaryBadge" class="hidden font-bold px-2 py-0.5 rounded text-[11px]"></span>
-            <button id="clearConsoleBtn" class="text-slate-400 hover:text-slate-600 transition cursor-pointer">Xóa log</button>
+      <!-- Output & Grading Console (Bottom Right) -->
+      <div class="h-[36%] min-h-[175px] border-t border-slate-200 bg-[#f8fafc] flex flex-col shrink-0">
+        <div class="px-3.5 py-1.5 border-b border-slate-200/80 bg-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Kết quả kiểm thử</span>
+            <span id="gradeBadge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full"></span>
           </div>
+          <button id="clearConsoleBtn" class="text-[11px] font-medium text-slate-400 hover:text-slate-700 cursor-pointer">
+            Xóa log
+          </button>
         </div>
-        <div id="consoleOutput" class="flex-1 overflow-y-auto p-3.5 text-xs sm:text-[13px] text-slate-600 space-y-2.5 select-text">
-          <p class="text-slate-500">Bấm <strong>"Chạy thử"</strong> (<kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[11px]">Ctrl+Enter</kbd>) để chạy các test công khai, <strong>"Nộp bài"</strong> (<kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[11px]">Ctrl+Shift+Enter</kbd>) để chấm cả test ẩn.</p>
+        <div id="consoleOutput" class="flex-1 overflow-y-auto p-3.5 text-xs sm:text-[13px] font-mono-code text-slate-600 space-y-2 select-text">
+          <p class="font-sans text-slate-500">
+            Bấm <strong>"Chạy thử"</strong> (<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px]">Ctrl+Enter</kbd>) để chạy các test công khai, <strong>"Nộp bài"</strong> (<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px]">Ctrl+Shift+Enter</kbd>) để chấm cả test ẩn.
+          </p>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- MODAL FOR EDITING STUDENT PROFILE -->
-  <div id="profileModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5">
-      <h3 class="text-base font-bold text-slate-900 mb-3">Thông tin thí sinh</h3>
-      <div class="space-y-3">
+  <!-- CUSTOM MODAL DIALOG (Replaces window.alert / window.confirm) -->
+  <div id="customModal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-900">Xác nhận</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div id="modalInputGroup" class="hidden space-y-2.5">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên</label>
-          <input id="inputStudentName" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0070c0]" />
+          <input id="modalNameInput" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-sky-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Mã số sinh viên</label>
-          <input id="inputStudentId" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0070c0]" />
+          <input id="modalIdInput" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-sky-500" />
         </div>
       </div>
-      <div class="mt-5 flex justify-end gap-2">
-        <button id="cancelProfileBtn" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Hủy</button>
-        <button id="saveProfileBtn" class="px-4 py-1.5 text-xs font-semibold bg-[#0070c0] text-white hover:bg-[#005a9e] rounded-lg cursor-pointer">Lưu thông tin</button>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="modalCancelBtn" class="px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+          Hủy
+        </button>
+        <button id="modalConfirmBtn" class="px-4 py-1.5 text-xs font-semibold bg-[#0072c6] hover:bg-[#005fa6] text-white rounded-lg shadow-sm transition cursor-pointer">
+          Đồng ý
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION CONTAINER -->
+  <!-- TOAST NOTIFICATION -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    /**
-     * ============================================================================
-     * 1. BUILT-IN 13 OOP CONTEST PROBLEMS (Matches exact structure of oop_contest)
-     *    Can be immediately practiced out-of-the-box OR overridden 100% by loading
-     *    oop_contest_giangvien.zip via the "Nạp file .zip" button.
-     * ============================================================================
-     */
+    // =========================================================================
+    // 1. BUILT-IN DEFAULT PROBLEM BANK (13 Problems across Level 1, 2, 3)
+    // =========================================================================
     const DEFAULT_PROBLEMS = [
       {
         id: "L1_01_fraction",
@@ -387,10 +445,8 @@ ValueError
 
 Không được dùng import.`,
         starter: `def gcd(a, b):
-    if b == 0:
-        return a
-    else:
-        return gcd(b, a % b)
+    # TODO: Viết thuật toán Euclid tìm ước chung lớn nhất
+    pass
 
 
 class Fraction:
@@ -424,17 +480,15 @@ class Fraction:
         # TODO
         pass
 `,
-        publicTests: [
-          { name: "Rút gọn & chuẩn hóa dấu", code: `f1 = Fraction(6, 4)\nassert (f1.num, f1.den) == (3, 2) and str(f1) == "3/2"\nf2 = Fraction(2, -4)\nassert (f2.num, f2.den) == (-1, 2) and str(f2) == "-1/2"\nf3 = Fraction(0, -5)\nassert (f3.num, f3.den) == (0, 1) and str(f3) == "0"` },
-          { name: "Mẫu số bằng 0 báo ValueError", code: `raised = False\ntry:\n    Fraction(1, 0)\nexcept ValueError:\n    raised = True\nassert raised, "Phải raise ValueError khi den == 0"` },
-          { name: "Phép cộng, trừ, nhân", code: `assert str(Fraction(1, 2) + Fraction(1, 6)) == "2/3"\nassert str(Fraction(3, 4) - Fraction(1, 4)) == "1/2"\nassert str(Fraction(2, 3) * Fraction(3, 4)) == "1/2"` },
-          { name: "So sánh == và < với sorted()", code: `assert Fraction(2, 4) == Fraction(1, 2)\narr = [Fraction(3, 4), Fraction(1, 2), Fraction(-1, 3)]\nassert [str(x) for x in sorted(arr)] == ["-1/3", "1/2", "3/4"]` }
+        tests: [
+          { name: "Khởi tạo & rút gọn phân số dương", is_hidden: false, code: "f = Fraction(6, 4)\nassert (f.num, f.den) == (3, 2) and str(f) == '3/2'" },
+          { name: "Chuẩn hóa dấu âm & phân số 0", is_hidden: false, code: "f1 = Fraction(2, -4)\nf2 = Fraction(0, -7)\nassert (f1.num, f1.den) == (-1, 2) and str(f1) == '-1/2'\nassert (f2.num, f2.den) == (0, 1) and str(f2) == '0'" },
+          { name: "Ngoại lệ ValueError khi mẫu bằng 0", is_hidden: false, code: "ok = False\ntry:\n    Fraction(1, 0)\nexcept ValueError:\n    ok = True\nassert ok, 'Phải raise ValueError khi den == 0'" },
+          { name: "Phép cộng, trừ, nhân", is_hidden: false, code: "assert str(Fraction(1, 2) + Fraction(1, 6)) == '2/3'\nassert str(Fraction(3, 4) - Fraction(1, 4)) == '1/2'\nassert str(Fraction(2, 3) * Fraction(3, 4)) == '1/2'" },
+          { name: "So sánh == và < với sorted()", is_hidden: true, code: "assert Fraction(2, 4) == Fraction(1, 2)\narr = [Fraction(2, 3), Fraction(-1, 2), Fraction(1, 4)]\nassert [str(x) for x in sorted(arr)] == ['-1/2', '1/4', '2/3']" },
+          { name: "Số nguyên khi mẫu bằng 1", is_hidden: true, code: "assert str(Fraction(-8, 4)) == '-2'\nassert str(Fraction(1, 3) + Fraction(2, 3)) == '1'" }
         ],
-        hiddenTests: [
-          { name: "Số âm cả tử và mẫu", code: `f = Fraction(-6, -9)\nassert (f.num, f.den) == (2, 3) and str(f) == "2/3"` },
-          { name: "Cộng ra số nguyên", code: `f = Fraction(1, 3) + Fraction(2, 3)\nassert str(f) == "1" and f.den == 1` },
-          { name: "Không làm biến đổi toán hạng gốc", code: `a = Fraction(1, 2)\nb = Fraction(1, 3)\nc = a + b\nassert str(a) == "1/2" and str(b) == "1/3" and str(c) == "5/6"` }
-        ]
+        tests_py: ""
       },
       {
         id: "L1_02_time",
@@ -442,59 +496,21 @@ class Fraction:
         title: "Đồng hồ",
         level: 1,
         maxScore: 10,
-        statement: `**Bối cảnh.** Bạn cần xây dựng lớp \`Clock\` biểu diễn thời gian trong ngày theo định dạng 24 giờ \`HH:MM:SS\` để tính lịch phát sóng tự động.
+        statement: `**Bối cảnh.** Bạn cần xây dựng lớp \`Time\` biểu diễn thời gian trong ngày (giờ, phút, giây) hỗ trợ chuẩn hóa tự động và cộng thêm số giây.
 
-## Yêu cầu
-
-**Bước 1.** \`Clock(hour=0, minute=0, second=0)\`: tự động chuẩn hóa số giây và phút tràn (ví dụ \`Clock(1, 65, 70)\` thành \`02:06:10\`, hoặc \`Clock(25, 0, 0)\` thành \`01:00:00\`). Lưu các thuộc tính \`hour\`, \`minute\`, \`second\`.
-
-**Bước 2.** \`str(c)\` trả về chuỗi định dạng \`"HH:MM:SS"\` luôn đủ 2 chữ số mỗi phần (ví dụ \`"09:05:03"\`).
-
-**Bước 3.** Phương thức \`tick(seconds=1)\` cộng thêm \`seconds\` giây vào đồng hồ hiện tại (thay đổi trực tiếp đối tượng và trả về \`self\`).
-
-**Bước 4.** Toán tử \`+\` cộng hai đối tượng \`Clock\` và trả về một \`Clock\` mới. Toán tử \`==\` so sánh hai thời điểm bằng nhau.
-
-## Ví dụ chạy
-
-\`\`\`python
->>> c = Clock(23, 59, 50)
->>> str(c.tick(15))
-'00:00:05'
->>> str(Clock(1, 30, 0) + Clock(0, 45, 30))
-'02:15:30'
-\`\`\`
-
-Không được dùng import.`,
-        starter: `class Clock:
+> *Lưu ý:* Hãy bấm nút **Nạp file .zip** trên thanh tiêu đề để tải đầy đủ đề bài gốc, starter code và toàn bộ bộ test từ tệp \`oop_contest_giangvien.zip\` của bạn.`,
+        starter: `class Time:
     def __init__(self, hour=0, minute=0, second=0):
         # TODO
         pass
 
     def __str__(self):
-        # TODO
-        pass
-
-    def tick(self, seconds=1):
-        # TODO
-        pass
-
-    def __add__(self, other):
-        # TODO
-        pass
-
-    def __eq__(self, other):
-        # TODO
-        pass
+        return f"{self.hour:02d}:{self.minute:02d}:{self.second:02d}"
 `,
-        publicTests: [
-          { name: "Khởi tạo & chuẩn hóa tràn giờ", code: `c = Clock(25, 61, 65)\nassert (c.hour, c.minute, c.second) == (2, 2, 5)\nassert str(c) == "02:02:05"` },
-          { name: "Phương thức tick()", code: `c = Clock(23, 59, 50)\nc.tick(15)\nassert str(c) == "00:00:05"` },
-          { name: "Phép cộng + và so sánh ==", code: `c1 = Clock(1, 30, 0)\nc2 = Clock(0, 45, 30)\nassert str(c1 + c2) == "02:15:30"\nassert Clock(0, 0, 3661) == Clock(1, 1, 1)` }
+        tests: [
+          { name: "Khởi tạo Time cơ bản", is_hidden: false, code: "t = Time(9, 5, 3)\nassert str(t) == '09:05:03'" }
         ],
-        hiddenTests: [
-          { name: "Giờ âm chuẩn hóa modulo 24h", code: `c = Clock(0, 0, -10)\nassert str(c) == "23:59:50"` },
-          { name: "Cộng nhiều ngày", code: `c = Clock(48, 0, 0)\nassert str(c) == "00:00:00"` }
-        ]
+        tests_py: ""
       },
       {
         id: "L1_03_polynomial",
@@ -502,61 +518,18 @@ Không được dùng import.`,
         title: "Đa thức",
         level: 1,
         maxScore: 10,
-        statement: `**Bối cảnh.** Xây dựng lớp \`Polynomial\` biểu diễn đa thức một biến $P(x) = a_0 + a_1 x + a_2 x^2 + \\dots + a_n x^n$.
+        statement: `**Bối cảnh.** Xây dựng lớp \`Polynomial\` biểu diễn đa thức một biến với các thao tác tính giá trị tại \`x\`, cộng đa thức và biểu diễn chuỗi.
 
-## Yêu cầu
-
-**Bước 1.** \`Polynomial(coeffs)\` nhận danh sách hệ số \`[a0, a1, ..., an]\`. Tự động cắt bỏ các hệ số \`0\` thừa ở bậc cao nhất (giữ lại \`[0]\` nếu đa thức bằng 0). Lưu danh sách hệ số vào thuộc tính \`coeffs\`.
-
-**Bước 2.** \`degree()\` trả về bậc của đa thức (đa thức 0 có bậc là \`0\`).
-
-**Bước 3.** \`evaluate(x)\` (hoặc gọi như hàm \`p(x)\` qua \`__call__\`) tính giá trị đa thức tại \`x\`.
-
-**Bước 4.** Toán tử \`+\` cộng hai đa thức trả về đa thức mới; \`==\` kiểm tra hai đa thức bằng nhau.
-
-## Ví dụ chạy
-
-\`\`\`python
->>> p = Polynomial([1, 2, 3, 0, 0])  # 1 + 2x + 3x^2
->>> p.coeffs
-[1, 2, 3]
->>> p.evaluate(2)
-17
-\`\`\`
-
-Không được dùng import.`,
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
         starter: `class Polynomial:
     def __init__(self, coeffs):
         # TODO
         pass
-
-    def degree(self):
-        # TODO
-        pass
-
-    def evaluate(self, x):
-        # TODO
-        pass
-
-    def __call__(self, x):
-        return self.evaluate(x)
-
-    def __add__(self, other):
-        # TODO
-        pass
-
-    def __eq__(self, other):
-        # TODO
-        pass
 `,
-        publicTests: [
-          { name: "Cắt hệ số 0 thừa & degree()", code: `p = Polynomial([1, 2, 3, 0, 0])\nassert p.coeffs == [1, 2, 3]\nassert p.degree() == 2` },
-          { name: "Tính giá trị evaluate(x)", code: `p = Polynomial([1, 2, 3])\nassert p.evaluate(2) == 17\nassert p(0) == 1` },
-          { name: "Cộng hai đa thức", code: `p1 = Polynomial([1, 2, 3])\np2 = Polynomial([4, -2, -3])\np3 = p1 + p2\nassert p3.coeffs == [5] and p3.degree() == 0` }
+        tests: [
+          { name: "Khởi tạo Polynomial", is_hidden: false, code: "p = Polynomial([1, 2, 3])\nassert p is not None" }
         ],
-        hiddenTests: [
-          { name: "Đa thức không", code: `z = Polynomial([0, 0, 0])\nassert z.coeffs == [0] and z.degree() == 0 and z(10) == 0` }
-        ]
+        tests_py: ""
       },
       {
         id: "L1_04_playlist",
@@ -564,34 +537,11 @@ Không được dùng import.`,
         title: "Danh sách phát",
         level: 1,
         maxScore: 10,
-        statement: `**Bối cảnh.** Thiết kế ứng dụng nghe nhạc nhỏ gồm hai lớp \`Song\` và \`Playlist\`.
+        statement: `**Bối cảnh.** Quản lý danh sách bài hát \`Song\` và \`Playlist\` với tính năng thêm bài, tính tổng thời lượng và tìm kiếm.
 
-## Yêu cầu
-
-**Bước 1.** Lớp \`Song(title, artist, duration)\` với \`duration\` là thời lượng tính bằng giây (số nguyên dương). \`str(song)\` trả về \`"title - artist (M:SS)"\` (ví dụ \`"Lac Troi - Son Tung (3:55)"\`).
-
-**Bước 2.** Lớp \`Playlist(name)\`:
-- \`add(song)\`: thêm bài hát vào cuối danh sách.
-- \`remove(title)\`: xóa bài hát đầu tiên có tên trùng \`title\`, trả về \`True\` nếu xóa được, \`False\` nếu không tìm thấy.
-- \`total_duration()\`: trả về tổng thời lượng (giây) của toàn bộ playlist.
-- \`find_by_artist(artist)\`: trả về danh sách các \`Song\` của ca sĩ \`artist\`.
-- \`len(playlist)\` (\`__len__\`) trả về số lượng bài hát.
-
-## Ví dụ chạy
-
-\`\`\`python
->>> s = Song("Nang Am Xa Dan", "Son Tung", 185)
->>> str(s)
-'Nang Am Xa Dan - Son Tung (3:05)'
-\`\`\`
-
-Không được dùng import.`,
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
         starter: `class Song:
     def __init__(self, title, artist, duration):
-        # TODO
-        pass
-
-    def __str__(self):
         # TODO
         pass
 
@@ -600,34 +550,11 @@ class Playlist:
     def __init__(self, name):
         # TODO
         pass
-
-    def add(self, song):
-        # TODO
-        pass
-
-    def remove(self, title):
-        # TODO
-        pass
-
-    def total_duration(self):
-        # TODO
-        pass
-
-    def find_by_artist(self, artist):
-        # TODO
-        pass
-
-    def __len__(self):
-        # TODO
-        pass
 `,
-        publicTests: [
-          { name: "Định dạng Song __str__", code: `s = Song("Nang Am Xa Dan", "Son Tung", 185)\nassert str(s) == "Nang Am Xa Dan - Son Tung (3:05)"` },
-          { name: "Thao tác trên Playlist", code: `pl = Playlist("Chill")\ns1 = Song("A", "CaSi1", 120)\ns2 = Song("B", "CaSi2", 200)\npl.add(s1)\npl.add(s2)\nassert len(pl) == 2\nassert pl.total_duration() == 320\nassert pl.find_by_artist("CaSi1") == [s1]\nassert pl.remove("A") is True and len(pl) == 1` }
+        tests: [
+          { name: "Khởi tạo Song & Playlist", is_hidden: false, code: "pl = Playlist('Chill')\nassert pl is not None" }
         ],
-        hiddenTests: [
-          { name: "Xóa bài không tồn tại", code: `pl = Playlist("Empty")\nassert pl.remove("KhongCo") is False and pl.total_duration() == 0` }
-        ]
+        tests_py: ""
       },
       {
         id: "L1_05_pet",
@@ -635,43 +562,18 @@ class Playlist:
         title: "Thú ảo",
         level: 1,
         maxScore: 10,
-        statement: `**Bối cảnh.** Mô phỏng trò chơi nuôi thú ảo \`VirtualPet\` với các chỉ số đói bụng và vui vẻ.
+        statement: `**Bối cảnh.** Xây dựng lớp thú cưng ảo \`VirtualPet\` với các chỉ số đói, vui vẻ, năng lượng và các hành động chăm sóc.
 
-## Yêu cầu
-
-**Bước 1.** \`VirtualPet(name, species)\`: khởi tạo \`hunger = 50\`, \`happiness = 50\`. Các chỉ số luôn được giới hạn trong đoạn \`[0, 100]\`.
-
-**Bước 2.** \`feed(amount=20)\`: giảm \`hunger\` đi \`amount\` (không nhỏ hơn 0), tăng \`happiness\` thêm \`5\` (không quá 100).
-
-**Bước 3.** \`play(minutes=15)\`: tăng \`happiness\` thêm \`minutes\` (không quá 100), tăng \`hunger\` thêm \`minutes // 2\`.
-
-**Bước 4.** \`status()\`: trả về \`"Happy"\` nếu \`happiness >= 70\` và \`hunger <= 40\`, trả về \`"Hungry"\` nếu \`hunger >= 75\`, ngược lại trả về \`"Normal"\`.
-
-Không được dùng import.`,
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
         starter: `class VirtualPet:
-    def __init__(self, name, species):
-        # TODO
-        pass
-
-    def feed(self, amount=20):
-        # TODO
-        pass
-
-    def play(self, minutes=15):
-        # TODO
-        pass
-
-    def status(self):
+    def __init__(self, name):
         # TODO
         pass
 `,
-        publicTests: [
-          { name: "Khởi tạo & cho ăn", code: `p = VirtualPet("Mimi", "Cat")\nassert (p.hunger, p.happiness) == (50, 50)\np.feed(20)\nassert (p.hunger, p.happiness) == (30, 55)` },
-          { name: "Chơi đùa & kiểm tra status()", code: `p = VirtualPet("Mimi", "Cat")\np.feed(20)\np.play(20)\nassert p.status() == "Happy"` }
+        tests: [
+          { name: "Khởi tạo VirtualPet", is_hidden: false, code: "pet = VirtualPet('Milo')\nassert pet is not None" }
         ],
-        hiddenTests: [
-          { name: "Giới hạn [0, 100] & trạng thái Hungry", code: `p = VirtualPet("Rex", "Dog")\np.play(60)\nassert p.happiness == 100 and p.hunger == 80 and p.status() == "Hungry"` }
-        ]
+        tests_py: ""
       },
       {
         id: "L2_06_shape",
@@ -679,64 +581,20 @@ Không được dùng import.`,
         title: "Hình học",
         level: 2,
         maxScore: 15,
-        statement: `**Bối cảnh.** Xây dựng hệ thống phân cấp kế thừa cho các hình học 2D.
+        statement: `**Bối cảnh.** Thiết kế hệ thống phân cấp kế thừa cho các hình học 2D (\`Shape\`, \`Circle\`, \`Rectangle\`, \`Triangle\`) tính chu vi và diện tích.
 
-## Yêu cầu
-
-**Bước 1.** Lớp cơ sở \`Shape(color="black")\` định nghĩa phương thức \`area()\` và \`perimeter()\` (mặc định \`raise NotImplementedError\`).
-
-**Bước 2.** Lớp \`Rectangle(width, height, color="black")\` kế thừa \`Shape\`. Nếu \`width <= 0\` hoặc \`height <= 0\` thì \`raise ValueError\`. Cài đặt \`area()\` và \`perimeter()\`.
-
-**Bước 3.** Lớp \`Square(side, color="black")\` kế thừa \`Rectangle\`.
-
-**Bước 4.** Lớp \`Circle(radius, color="black")\` kế thừa \`Shape\`. Nếu \`radius <= 0\` thì \`raise ValueError\`. Dùng \`PI = 3.141592653589793\`.
-
-**Bước 5.** Hàm \`total_area(shapes)\` nhận danh sách các hình và trả về tổng diện tích.
-
-Không được dùng import.`,
-        starter: `PI = 3.141592653589793
-
-
-class Shape:
-    def __init__(self, color="black"):
-        self.color = color
-
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
+        starter: `class Shape:
     def area(self):
         raise NotImplementedError
 
     def perimeter(self):
         raise NotImplementedError
-
-
-class Rectangle(Shape):
-    def __init__(self, width, height, color="black"):
-        # TODO
-        pass
-
-
-class Square(Rectangle):
-    def __init__(self, side, color="black"):
-        # TODO
-        pass
-
-
-class Circle(Shape):
-    def __init__(self, radius, color="black"):
-        # TODO
-        pass
-
-
-def total_area(shapes):
-    # TODO
-    pass
 `,
-        publicTests: [
-          { name: "Kế thừa & diện tích chu vi", code: `r = Rectangle(3, 4)\ns = Square(5)\nc = Circle(2)\nassert isinstance(s, Rectangle) and isinstance(s, Shape)\nassert r.area() == 12 and r.perimeter() == 14\nassert s.area() == 25 and abs(c.area() - 12.56637) < 1e-4` },
-          { name: "Tổng diện tích total_area()", code: `assert total_area([Rectangle(2, 5), Square(3)]) == 19` }
+        tests: [
+          { name: "Kiểm tra lớp Shape", is_hidden: false, code: "assert hasattr(Shape, 'area')" }
         ],
-        hiddenTests: [
-          { name: "Kích thước <= 0 báo ValueError", code: `ok = False\ntry:\n    Circle(-1)\nexcept ValueError:\n    ok = True\nassert ok` }
-        ]
+        tests_py: ""
       },
       {
         id: "L2_07_zoo",
@@ -744,73 +602,18 @@ def total_area(shapes):
         title: "Vườn thú",
         level: 2,
         maxScore: 15,
-        statement: `**Bối cảnh.** Quản lý động vật trong sở thú với tính đa hình (Polymorphism).
+        statement: `**Bối cảnh.** Mô hình hóa các loài động vật trong vườn thú với tính đa hình qua tiếng kêu, khẩu phần ăn và quản lý chuồng nuôi.
 
-## Yêu cầu
-
-**Bước 1.** Lớp \`Animal(name, age)\`: phương thức \`speak()\` trả về \`"..."\`, \`daily_food_kg()\` trả về \`1.0\`.
-
-**Bước 2.** Các lớp con:
-- \`Lion(name, age)\`: \`speak()\` trả về \`"Roar"\`, \`daily_food_kg()\` trả về \`7.5\`.
-- \`Elephant(name, age)\`: \`speak()\` trả về \`"Trumpet"\`, \`daily_food_kg()\` trả về \`50.0\`.
-- \`Monkey(name, age)\`: \`speak()\` trả về \`"Ooh-aah"\`, \`daily_food_kg()\` trả về \`2.0\`.
-
-**Bước 3.** Lớp \`Zoo(name)\`:
-- \`add_animal(animal)\`: thêm động vật vào vườn thú.
-- \`roll_call()\`: trả về danh sách chuỗi \`"<name>: <speak()>"\` theo thứ tự thêm vào.
-- \`total_food()\`: tính tổng lượng thức ăn (kg/ngày) của cả vườn thú.
-
-Không được dùng import.`,
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
         starter: `class Animal:
     def __init__(self, name, age):
-        self.name = name
-        self.age = age
-
-    def speak(self):
-        return "..."
-
-    def daily_food_kg(self):
-        return 1.0
-
-
-class Lion(Animal):
-    # TODO
-    pass
-
-
-class Elephant(Animal):
-    # TODO
-    pass
-
-
-class Monkey(Animal):
-    # TODO
-    pass
-
-
-class Zoo:
-    def __init__(self, name):
-        # TODO
-        pass
-
-    def add_animal(self, animal):
-        # TODO
-        pass
-
-    def roll_call(self):
-        # TODO
-        pass
-
-    def total_food(self):
         # TODO
         pass
 `,
-        publicTests: [
-          { name: "Đa hình speak() & daily_food_kg()", code: `z = Zoo("Thao Cam Vien")\nz.add_animal(Lion("Simba", 4))\nz.add_animal(Elephant("Dumbo", 10))\nz.add_animal(Monkey("George", 2))\nassert z.roll_call() == ["Simba: Roar", "Dumbo: Trumpet", "George: Ooh-aah"]\nassert z.total_food() == 59.5` }
+        tests: [
+          { name: "Khởi tạo Animal", is_hidden: false, code: "a = Animal('Leo', 3)\nassert a is not None" }
         ],
-        hiddenTests: [
-          { name: "Vườn thú rỗng", code: `z = Zoo("Empty")\nassert z.roll_call() == [] and z.total_food() == 0` }
-        ]
+        tests_py: ""
       },
       {
         id: "L2_08_payroll",
@@ -818,62 +621,18 @@ class Zoo:
         title: "Bảng lương",
         level: 2,
         maxScore: 15,
-        statement: `**Bối cảnh.** Tính lương hàng tháng cho nhiều loại nhân viên trong công ty.
+        statement: `**Bối cảnh.** Hệ thống tính lương cho nhân viên toàn thời gian, bán thời gian và quản lý theo quy tắc nghiệp vụ công ty.
 
-## Yêu cầu
-
-**Bước 1.** Lớp cơ sở \`Employee(emp_id, name)\` có phương thức \`calculate_pay()\`.
-
-**Bước 2.** \`FullTimeEmployee(emp_id, name, monthly_salary, bonus=0)\`: lương bằng \`monthly_salary + bonus\`.
-
-**Bước 3.** \`PartTimeEmployee(emp_id, name, hourly_rate, hours_worked)\`: lương bằng \`hourly_rate * hours_worked\`. Nếu \`hours_worked > 160\`, số giờ vượt 160 được tính hệ số \`1.5\`.
-
-**Bước 4.** Lớp \`Payroll\` quản lý danh sách nhân viên: \`add(emp)\`, \`total_payroll()\`, \`highest_paid()\` (trả về đối tượng nhân viên có lương cao nhất, hoặc \`None\` nếu rỗng).
-
-Không được dùng import.`,
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
         starter: `class Employee:
     def __init__(self, emp_id, name):
-        self.emp_id = emp_id
-        self.name = name
-
-    def calculate_pay(self):
-        raise NotImplementedError
-
-
-class FullTimeEmployee(Employee):
-    # TODO
-    pass
-
-
-class PartTimeEmployee(Employee):
-    # TODO
-    pass
-
-
-class Payroll:
-    def __init__(self):
-        # TODO
-        pass
-
-    def add(self, emp):
-        # TODO
-        pass
-
-    def total_payroll(self):
-        # TODO
-        pass
-
-    def highest_paid(self):
         # TODO
         pass
 `,
-        publicTests: [
-          { name: "Tính lương FullTime & PartTime có tăng ca", code: `e1 = FullTimeEmployee("E01", "An", 1500, 200)\ne2 = PartTimeEmployee("E02", "Binh", 10, 170)\nassert e1.calculate_pay() == 1700\nassert e2.calculate_pay() == 1750` },
-          { name: "Tổng bảng lương & nhân viên lương cao nhất", code: `pr = Payroll()\ne1 = FullTimeEmployee("E01", "An", 1500, 200)\ne2 = PartTimeEmployee("E02", "Binh", 10, 170)\npr.add(e1)\npr.add(e2)\nassert pr.total_payroll() == 3450\nassert pr.highest_paid() is e2` }
+        tests: [
+          { name: "Khởi tạo Employee", is_hidden: false, code: "e = Employee('E01', 'An')\nassert e is not None" }
         ],
-        hiddenTests: [
-          { name: "Bảng lương rỗng", code: `pr = Payroll()\nassert pr.total_payroll() == 0 and pr.highest_paid() is None` }
-        ]
+        tests_py: ""
       },
       {
         id: "L2_09_parking",
@@ -881,61 +640,18 @@ class Payroll:
         title: "Gửi xe",
         level: 2,
         maxScore: 15,
-        statement: `**Bối cảnh.** Hệ thống quản lý bãi đỗ xe thông minh theo từng loại phương tiện.
+        statement: `**Bối cảnh.** Quản lý bãi đỗ xe thông minh với các loại phương tiện, sức chứa chỗ đỗ và tính phí theo thời gian gửi.
 
-## Yêu cầu
-
-**Bước 1.** Lớp \`Vehicle(plate)\`: thuộc tính \`plate\` (biển số), \`hourly_fee()\` mặc định \`0\`.
-
-**Bước 2.** \`Motorbike(plate)\`: \`hourly_fee() = 3000\`. \`Car(plate)\`: \`hourly_fee() = 15000\`.
-
-**Bước 3.** Lớp \`ParkingLot(capacity)\`:
-- \`park(vehicle, entry_hour)\`: nếu bãi đầy hoặc biển số đã có trong bãi thì trả về \`False\`; ngược lại lưu xe và trả về \`True\`.
-- \`leave(plate, exit_hour)\`: tính phí đỗ xe bằng \`max(1, exit_hour - entry_hour) * vehicle.hourly_fee()\`, xóa xe khỏi bãi và trả về số tiền phí. Nếu không tìm thấy xe thì \`raise KeyError\`.
-- \`available_slots()\`: số chỗ trống còn lại.
-
-Không được dùng import.`,
-        starter: `class Vehicle:
-    def __init__(self, plate):
-        self.plate = plate
-
-    def hourly_fee(self):
-        return 0
-
-
-class Motorbike(Vehicle):
-    # TODO
-    pass
-
-
-class Car(Vehicle):
-    # TODO
-    pass
-
-
-class ParkingLot:
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
+        starter: `class ParkingLot:
     def __init__(self, capacity):
         # TODO
         pass
-
-    def park(self, vehicle, entry_hour):
-        # TODO
-        pass
-
-    def leave(self, plate, exit_hour):
-        # TODO
-        pass
-
-    def available_slots(self):
-        # TODO
-        pass
 `,
-        publicTests: [
-          { name: "Vào bãi, ra bãi & tính tiền", code: `lot = ParkingLot(2)\nassert lot.park(Car("30A-12345"), 8) is True\nassert lot.park(Motorbike("29B-99999"), 9) is True\nassert lot.available_slots() == 0\nassert lot.park(Car("30E-00001"), 10) is False\nassert lot.leave("30A-12345", 11) == 45000\nassert lot.available_slots() == 1` }
+        tests: [
+          { name: "Khởi tạo ParkingLot", is_hidden: false, code: "lot = ParkingLot(10)\nassert lot is not None" }
         ],
-        hiddenTests: [
-          { name: "Tối thiểu 1 giờ & báo KeyError khi sai biển số", code: `lot = ParkingLot(1)\nlot.park(Motorbike("29A-111"), 10)\nassert lot.leave("29A-111", 10) == 3000\nerr = False\ntry:\n    lot.leave("99Z-999", 12)\nexcept KeyError:\n    err = True\nassert err` }
-        ]
+        tests_py: ""
       },
       {
         id: "L3_10_transcript",
@@ -943,53 +659,18 @@ class ParkingLot:
         title: "Bảng điểm",
         level: 3,
         maxScore: 20,
-        statement: `**Bối cảnh.** Hệ thống quản lý bảng điểm tín chỉ sinh viên đại học.
+        statement: `**Bối cảnh.** Quản lý bảng điểm sinh viên, tính điểm trung bình tích lũy GPA theo tín chỉ và xếp loại học lực.
 
-## Yêu cầu
-
-**Bước 1.** Lớp \`Course(code, name, credits)\`.
-
-**Bước 2.** Lớp \`Transcript(student_id, student_name)\`:
-- \`add_grade(course, score)\`: ghi nhận điểm thang 10 (\`0 <= score <= 10\`, ngoài khoảng thì \`raise ValueError\`). Nếu học phần đã có điểm thì cập nhật điểm mới nhất.
-- \`gpa_10()\`: tính điểm trung bình tích lũy thang 10 có trọng số theo số tín chỉ (làm tròn 2 chữ số thập phân bằng \`round(..., 2)\`; trả về \`0.0\` nếu chưa có môn nào).
-- \`total_credits()\`: tổng số tín chỉ các môn đạt (\`score >= 4.0\`).
-- \`rank()\`: trả về \`"Xuat sac"\` nếu \`gpa_10() >= 9.0\`, \`"Gioi"\` nếu \`>= 8.0\`, \`"Kha"\` nếu \`>= 7.0\`, \`"Trung binh"\` nếu \`>= 5.0\`, ngược lại \`"Yeu"\`.
-
-Không được dùng import.`,
-        starter: `class Course:
-    def __init__(self, code, name, credits):
-        self.code = code
-        self.name = name
-        self.credits = credits
-
-
-class Transcript:
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
+        starter: `class Transcript:
     def __init__(self, student_id, student_name):
         # TODO
         pass
-
-    def add_grade(self, course, score):
-        # TODO
-        pass
-
-    def gpa_10(self):
-        # TODO
-        pass
-
-    def total_credits(self):
-        # TODO
-        pass
-
-    def rank(self):
-        # TODO
-        pass
 `,
-        publicTests: [
-          { name: "Tính GPA trọng số tín chỉ & xếp loại", code: `c1 = Course("IT101", "Python", 3)\nc2 = Course("MA101", "Giai tich", 4)\ntr = Transcript("202610035", "Truong Anh")\ntr.add_grade(c1, 9.0)\ntr.add_grade(c2, 8.0)\nassert tr.gpa_10() == 8.43\nassert tr.total_credits() == 7\nassert tr.rank() == "Gioi"` }
+        tests: [
+          { name: "Khởi tạo Transcript", is_hidden: false, code: "tr = Transcript('202610035', 'Anh')\nassert tr is not None" }
         ],
-        hiddenTests: [
-          { name: "Học lại cập nhật điểm & không tính tín chỉ môn trượt", code: `c1 = Course("IT101", "Python", 3)\ntr = Transcript("SV01", "Test")\ntr.add_grade(c1, 3.0)\nassert tr.total_credits() == 0\ntr.add_grade(c1, 8.0)\nassert tr.total_credits() == 3 and tr.gpa_10() == 8.0` }
-        ]
+        tests_py: ""
       },
       {
         id: "L3_11_library",
@@ -997,64 +678,18 @@ class Transcript:
         title: "Thư viện",
         level: 3,
         maxScore: 20,
-        statement: `**Bối cảnh.** Quản lý mượn trả sách tại thư viện trường đại học.
+        statement: `**Bối cảnh.** Hệ thống quản lý sách, độc giả, quy trình mượn/trả sách và kiểm tra quá hạn trong thư viện.
 
-## Yêu cầu
-
-**Bước 1.** Lớp \`Book(isbn, title, author, copies=1)\`.
-
-**Bước 2.** Lớp \`Member(member_id, name, max_books=3)\`: lưu danh sách các \`isbn\` đang mượn.
-
-**Bước 3.** Lớp \`Library\`:
-- \`add_book(book)\`: thêm sách (nếu \`isbn\` đã tồn tại thì cộng dồn \`copies\`).
-- \`register_member(member)\`: đăng ký thành viên.
-- \`borrow_book(member_id, isbn)\`: cho mượn 1 bản nếu thành viên tồn tại, chưa mượn quá \`max_books\`, chưa mượn trùng chính cuốn \`isbn\` này, và sách còn \`copies > 0\`. Trả về \`True\` nếu thành công, \`False\` nếu thất bại.
-- \`return_book(member_id, isbn)\`: trả sách, tăng \`copies\` lên 1 và xóa khỏi danh sách mượn của thành viên. Trả về \`True\` nếu hợp lệ, \`False\` nếu không.
-
-Không được dùng import.`,
-        starter: `class Book:
-    def __init__(self, isbn, title, author, copies=1):
-        self.isbn = isbn
-        self.title = title
-        self.author = author
-        self.copies = copies
-
-
-class Member:
-    def __init__(self, member_id, name, max_books=3):
-        self.member_id = member_id
-        self.name = name
-        self.max_books = max_books
-        self.borrowed = []
-
-
-class Library:
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
+        starter: `class Library:
     def __init__(self):
         # TODO
         pass
-
-    def add_book(self, book):
-        # TODO
-        pass
-
-    def register_member(self, member):
-        # TODO
-        pass
-
-    def borrow_book(self, member_id, isbn):
-        # TODO
-        pass
-
-    def return_book(self, member_id, isbn):
-        # TODO
-        pass
 `,
-        publicTests: [
-          { name: "Quy trình mượn và trả sách", code: `lib = Library()\nlib.add_book(Book("ISBN1", "Clean Code", "Martin", 1))\nlib.register_member(Member("M1", "An", 2))\nassert lib.borrow_book("M1", "ISBN1") is True\nassert lib.borrow_book("M1", "ISBN1") is False\nassert lib.return_book("M1", "ISBN1") is True\nassert lib.borrow_book("M1", "ISBN1") is True` }
+        tests: [
+          { name: "Khởi tạo Library", is_hidden: false, code: "lib = Library()\nassert lib is not None" }
         ],
-        hiddenTests: [
-          { name: "Vượt quá giới hạn max_books", code: `lib = Library()\nlib.add_book(Book("B1", "T1", "A1", 2))\nlib.add_book(Book("B2", "T2", "A2", 2))\nlib.register_member(Member("M1", "An", 1))\nassert lib.borrow_book("M1", "B1") is True\nassert lib.borrow_book("M1", "B2") is False` }
-        ]
+        tests_py: ""
       },
       {
         id: "L3_12_caro",
@@ -1062,44 +697,18 @@ class Library:
         title: "Cờ caro 3×3",
         level: 3,
         maxScore: 20,
-        statement: `**Bối cảnh.** Cài đặt trọng tài trò chơi Cờ caro 3×3 (Tic-Tac-Toe) kiểm soát nước đi và xác định người thắng.
+        statement: `**Bối cảnh.** Cài đặt trò chơi Cờ caro 3×3 (Tic-Tac-Toe) kiểm tra nước đi hợp lệ, trạng thái thắng/hòa và lượt chơi.
 
-## Yêu cầu
-
-**Bước 1.** Lớp \`TicTacToe()\`: khởi tạo bàn cờ 3×3 trống (dùng ký tự \`"."\`), lượt đi đầu tiên là \`"X"\` (\`current_player = "X"\`).
-
-**Bước 2.** \`play(row, col)\`:
-- Nếu tọa độ ngoài \`0..2\`, ô đã đánh, hoặc ván đấu đã kết thúc thì trả về \`False\`.
-- Ngược lại đánh dấu \`current_player\` vào ô \`(row, col)\`, đổi lượt sang người còn lại (\`"X"\` <-> \`"O"\`), và trả về \`True\`.
-
-**Bước 3.** \`winner()\`: trả về \`"X"\` hoặc \`"O"\` nếu có 3 quân thẳng hàng (ngang, dọc, chéo), ngược lại trả về \`None\`.
-
-**Bước 4.** \`is_draw()\`: trả về \`True\` nếu chưa có người thắng và bàn cờ đã kín 9 ô.
-
-Không được dùng import.`,
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
         starter: `class TicTacToe:
     def __init__(self):
         # TODO
         pass
-
-    def play(self, row, col):
-        # TODO
-        pass
-
-    def winner(self):
-        # TODO
-        pass
-
-    def is_draw(self):
-        # TODO
-        pass
 `,
-        publicTests: [
-          { name: "X thắng đường chéo chính", code: `g = TicTacToe()\nassert g.play(0, 0) is True   # X\nassert g.play(0, 1) is True   # O\nassert g.play(1, 1) is True   # X\nassert g.play(0, 2) is True   # O\nassert g.play(2, 2) is True   # X wins\nassert g.winner() == "X"\nassert g.play(2, 0) is False` }
+        tests: [
+          { name: "Khởi tạo TicTacToe", is_hidden: false, code: "game = TicTacToe()\nassert game is not None" }
         ],
-        hiddenTests: [
-          { name: "Ván hòa 9 nước", code: `g = TicTacToe()\nmoves = [(0,0),(0,1),(0,2),(1,1),(1,0),(1,2),(2,1),(2,0),(2,2)]\nfor r, c in moves:\n    assert g.play(r, c) is True\nassert g.winner() is None and g.is_draw() is True` }
-        ]
+        tests_py: ""
       },
       {
         id: "L3_13_cart",
@@ -1107,113 +716,91 @@ Không được dùng import.`,
         title: "Giỏ hàng",
         level: 3,
         maxScore: 20,
-        statement: `**Bối cảnh.** Xây dựng hệ thống giỏ hàng thương mại điện tử hỗ trợ mã giảm giá.
+        statement: `**Bối cảnh.** Xây dựng hệ thống giỏ hàng thương mại điện tử hỗ trợ thêm/xóa sản phẩm, mã giảm giá và xuất hóa đơn.
 
-## Yêu cầu
-
-**Bước 1.** Lớp \`Product(sku, name, price)\` (nếu \`price < 0\` thì \`raise ValueError\`).
-
-**Bước 2.** Lớp \`ShoppingCart()\`:
-- \`add_item(product, qty=1)\`: thêm số lượng \`qty\` sản phẩm vào giỏ (cộng dồn nếu đã có \`sku\` này; \`qty <= 0\` thì \`raise ValueError\`).
-- \`remove_item(sku)\`: xóa sản phẩm khỏi giỏ.
-- \`subtotal()\`: tổng tiền hàng trước giảm giá.
-- \`apply_coupon(code)\`: hỗ trợ mã \`"SAVE10"\` (giảm 10%) và \`"SAVE50K"\` (giảm 50000, tổng sau giảm không âm). Mã khác \`raise ValueError\`.
-- \`total()\`: tổng tiền cuối cùng phải thanh toán.
-
-Không được dùng import.`,
-        starter: `class Product:
-    def __init__(self, sku, name, price):
-        # TODO
-        pass
-
-
-class ShoppingCart:
+> *Lưu ý:* Bấm **Nạp file .zip** để tải đầy đủ nội dung chi tiết từ tệp \`oop_contest_giangvien.zip\`.`,
+        starter: `class ShoppingCart:
     def __init__(self):
         # TODO
         pass
-
-    def add_item(self, product, qty=1):
-        # TODO
-        pass
-
-    def remove_item(self, sku):
-        # TODO
-        pass
-
-    def subtotal(self):
-        # TODO
-        pass
-
-    def apply_coupon(self, code):
-        # TODO
-        pass
-
-    def total(self):
-        # TODO
-        pass
 `,
-        publicTests: [
-          { name: "Thêm sản phẩm, tính tổng & mã giảm giá SAVE10", code: `p1 = Product("P1", "Ban phim", 500000)\np2 = Product("P2", "Chuot", 250000)\ncart = ShoppingCart()\ncart.add_item(p1, 1)\ncart.add_item(p2, 2)\nassert cart.subtotal() == 1000000\ncart.apply_coupon("SAVE10")\nassert cart.total() == 900000` }
+        tests: [
+          { name: "Khởi tạo ShoppingCart", is_hidden: false, code: "cart = ShoppingCart()\nassert cart is not None" }
         ],
-        hiddenTests: [
-          { name: "Mã SAVE50K không làm âm tổng tiền", code: `p = Product("P1", "But", 20000)\ncart = ShoppingCart()\ncart.add_item(p, 1)\ncart.apply_coupon("SAVE50K")\nassert cart.total() == 0` }
-        ]
+        tests_py: ""
       }
     ];
 
-    /**
-     * ============================================================================
-     * 2. APPLICATION STATE & STORAGE MANAGEMENT
-     * ============================================================================
-     */
-    const STORAGE_KEY = "oop_contest_workspace_v1";
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "oop_contest_arena_v2";
 
     let state = {
-      problems: JSON.parse(JSON.stringify(DEFAULT_PROBLEMS)),
-      activeProblemId: "L1_01_fraction",
-      userCode: {},       // problemId -> string
-      scores: {},         // problemId -> number
       studentName: "Nguyễn Trọng Trường Anh",
       studentId: "202610035",
-      datasetLabel: "Bộ chuẩn 13 bài"
+      datasetSource: "Mặc định",
+      activeProblemId: "L1_01_fraction",
+      problems: JSON.parse(JSON.stringify(DEFAULT_PROBLEMS)),
+      userCode: {},     // { problemId: "python code string" }
+      userScores: {}    // { problemId: bestScoreNumber }
     };
 
-    let editor = null;
     let pyodide = null;
     let isPyodideReady = false;
+    let saveDebounceTimer = null;
 
-    function loadSavedState() {
+    function loadFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed.problems && Array.isArray(parsed.problems) && parsed.problems.length > 0) {
-          state.problems = parsed.problems;
+        if (parsed && typeof parsed === "object") {
+          if (parsed.studentName) state.studentName = parsed.studentName;
+          if (parsed.studentId) state.studentId = parsed.studentId;
+          if (parsed.datasetSource) state.datasetSource = parsed.datasetSource;
+          if (Array.isArray(parsed.problems) && parsed.problems.length > 0) {
+            state.problems = parsed.problems;
+          }
+          if (parsed.userCode && typeof parsed.userCode === "object") {
+            state.userCode = parsed.userCode;
+          }
+          if (parsed.userScores && typeof parsed.userScores === "object") {
+            state.userScores = parsed.userScores;
+          }
+          if (parsed.activeProblemId && state.problems.some(p => p.id === parsed.activeProblemId)) {
+            state.activeProblemId = parsed.activeProblemId;
+          } else {
+            state.activeProblemId = state.problems[0].id;
+          }
         }
-        if (parsed.activeProblemId) state.activeProblemId = parsed.activeProblemId;
-        if (parsed.userCode) state.userCode = parsed.userCode;
-        if (parsed.scores) state.scores = parsed.scores;
-        if (parsed.studentName) state.studentName = parsed.studentName;
-        if (parsed.studentId) state.studentId = parsed.studentId;
-        if (parsed.datasetLabel) state.datasetLabel = parsed.datasetLabel;
-      } catch (e) {
-        console.warn("Không thể đọc dữ liệu lưu cục bộ:", e);
+      } catch (err) {
+        console.warn("Không thể đọc dữ liệu đã lưu từ localStorage:", err);
       }
     }
 
-    function saveState() {
+    function saveToStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          problems: state.problems,
-          activeProblemId: state.activeProblemId,
-          userCode: state.userCode,
-          scores: state.scores,
-          studentName: state.studentName,
-          studentId: state.studentId,
-          datasetLabel: state.datasetLabel
-        }));
-      } catch (e) {
-        console.warn("Không thể lưu vào localStorage:", e);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setAutoSaveBadge("saved");
+      } catch (err) {
+        console.warn("Lỗi lưu localStorage:", err);
+        setAutoSaveBadge("error");
+      }
+    }
+
+    function setAutoSaveBadge(mode) {
+      const badge = document.getElementById("autoSaveStatus");
+      if (!badge) return;
+      if (mode === "saving") {
+        badge.className = "inline-flex items-center gap-1 text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium";
+        badge.innerHTML = `<span>⏳ Đang lưu...</span>`;
+      } else if (mode === "error") {
+        badge.className = "inline-flex items-center gap-1 text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full font-medium";
+        badge.innerHTML = `<span>⚠ Bộ nhớ đầy</span>`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium";
+        badge.innerHTML = `<span>✓ Đã lưu tự động</span>`;
       }
     }
 
@@ -1221,33 +808,32 @@ class ShoppingCart:
       return state.problems.find(p => p.id === state.activeProblemId) || state.problems[0];
     }
 
-    function formatViNumber(num) {
-      if (num === undefined || num === null) return "0";
-      return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(".", ",");
+    function formatScoreVi(num) {
+      return Number(num || 0).toFixed(1).replace(".", ",");
     }
 
-    /**
-     * ============================================================================
-     * 3. UI RENDERING (Sidebar, Statement, Header Stats)
-     * ============================================================================
-     */
-    function renderHeaderStats() {
-      document.getElementById("studentDisplay").textContent = `${state.studentName} • ${state.studentId}`;
-      document.getElementById("datasetSourceBadge").textContent = state.datasetLabel;
+    // =========================================================================
+    // 3. UI RENDERING (Header, Sidebar, Statement, Line-Numbered Editor)
+    // =========================================================================
+    function renderHeader() {
+      document.getElementById("profileDisplay").textContent = `${state.studentName} · ${state.studentId}`;
+      document.getElementById("datasetBadge").textContent = state.datasetSource;
 
       let totalEarned = 0;
-      let totalMax = 0;
+      let totalPossible = 0;
       let solvedCount = 0;
 
-      state.problems.forEach(p => {
-        const sc = state.scores[p.id] || 0;
-        totalEarned += sc;
-        totalMax += p.maxScore;
-        if (sc >= p.maxScore - 1e-6) solvedCount++;
-      });
+      for (const prob of state.problems) {
+        totalPossible += Number(prob.maxScore || 0);
+        const earned = Number(state.userScores[prob.id] || 0);
+        totalEarned += earned;
+        if (earned >= prob.maxScore && prob.maxScore > 0) {
+          solvedCount++;
+        }
+      }
 
-      document.getElementById("totalScoreDisplay").textContent = formatViNumber(totalEarned);
-      document.getElementById("maxScoreDisplay").textContent = `/${totalMax}`;
+      document.getElementById("totalScoreDisplay").textContent = formatScoreVi(totalEarned);
+      document.getElementById("maxScoreDisplay").textContent = `/${totalPossible}`;
       document.getElementById("solvedCountDisplay").textContent = `${solvedCount}/${state.problems.length}`;
     }
 
@@ -1256,37 +842,37 @@ class ShoppingCart:
       container.innerHTML = "";
 
       const levels = [1, 2, 3];
-      levels.forEach(lvl => {
-        const group = state.problems.filter(p => p.level === lvl);
-        if (group.length === 0) return;
+      for (const lv of levels) {
+        const groupProblems = state.problems.filter(p => Number(p.level) === lv);
+        if (groupProblems.length === 0) continue;
 
         const section = document.createElement("div");
-        section.innerHTML = `<div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 mb-1.5">Level ${lvl}</div>`;
+        section.innerHTML = `<div class="px-2 mb-1.5 text-xs font-bold text-slate-500">Level ${lv}</div>`;
 
-        const ul = document.createElement("div");
-        ul.className = "space-y-1";
+        const list = document.createElement("div");
+        list.className = "space-y-1";
 
-        group.forEach(prob => {
+        for (const prob of groupProblems) {
           const isActive = prob.id === state.activeProblemId;
-          const score = state.scores[prob.id];
-          const hasAttempt = score !== undefined;
-          const isFull = hasAttempt && score >= prob.maxScore - 1e-6;
+          const hasAttempt = state.userScores[prob.id] !== undefined;
+          const score = Number(state.userScores[prob.id] || 0);
+          const isFull = hasAttempt && score >= prob.maxScore;
 
           let orbClass = "orb-gray";
           if (isFull) orbClass = "orb-green";
           else if (hasAttempt && score > 0) orbClass = "orb-amber";
 
           let scoreLabel = `${prob.maxScore}`;
-          let scoreTextClass = "text-slate-400 font-medium";
+          let scoreClass = "text-slate-400 font-medium";
           if (hasAttempt) {
-            scoreLabel = isFull ? `${prob.maxScore}` : `${formatViNumber(score)}/${prob.maxScore}`;
-            scoreTextClass = isFull ? "text-emerald-600 font-bold" : "text-sky-700 font-semibold";
+            scoreLabel = isFull ? `${prob.maxScore}` : `${formatScoreVi(score)}/${prob.maxScore}`;
+            scoreClass = isFull ? "text-emerald-600 font-bold" : "text-sky-700 font-semibold";
           }
 
           const btn = document.createElement("button");
           btn.className = `w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left transition cursor-pointer ${
             isActive
-              ? "bg-[#e0f2fe] text-[#0369a1] font-semibold ring-1 ring-sky-300/70"
+              ? "bg-[#dbeafe] text-[#0369a1] font-semibold ring-1 ring-sky-300"
               : "hover:bg-slate-100 text-slate-700 font-medium"
           }`;
 
@@ -1295,435 +881,621 @@ class ShoppingCart:
               <span class="w-2.5 h-2.5 rounded-full shrink-0 ${orbClass}"></span>
               <span class="text-[13px] truncate">${prob.title}</span>
             </div>
-            <span class="text-[11px] ml-2 shrink-0 ${scoreTextClass}">${scoreLabel}</span>
+            <span class="text-[11px] ml-2 shrink-0 ${scoreClass}">${scoreLabel}</span>
           `;
 
           btn.addEventListener("click", () => {
             selectProblem(prob.id);
-            switchMobileTab("problem");
+            // On mobile, automatically switch to statement tab after selecting a problem
+            if (window.innerWidth < 1024) {
+              switchMobileTab("statement");
+            }
           });
 
-          ul.appendChild(btn);
-        });
+          list.appendChild(btn);
+        }
 
-        section.appendChild(ul);
+        section.appendChild(list);
         container.appendChild(section);
-      });
+      }
     }
 
-    function renderProblemDetails() {
+    function renderActiveProblem() {
       const prob = getActiveProblem();
-      const currentScore = state.scores[prob.id] || 0;
+      if (!prob) return;
 
-      document.getElementById("problemTitle").textContent = `${prob.code} – ${prob.title}`;
-      document.getElementById("problemScorePill").textContent = `${formatViNumber(currentScore)} / ${prob.maxScore} điểm`;
-      document.getElementById("problemMeta").innerHTML = `
-        <span>Level ${prob.level}</span>
-        <span>•</span>
-        <span>${prob.maxScore} điểm</span>
-        <span>•</span>
-        <span>Nộp file <code class="not-italic bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono text-[11px]">solution.py</code></span>
-      `;
+      document.getElementById("problemTitleDisplay").textContent = `${prob.code} – ${prob.title}`;
+      document.getElementById("problemMetaDisplay").textContent = `Level ${prob.level} · ${prob.maxScore} điểm`;
 
-      // Render Markdown safely
+      // Render Markdown statement safely
       const bodyEl = document.getElementById("problemStatementBody");
-      bodyEl.innerHTML = marked.parse(prob.statement || "");
-      bodyEl.scrollTop = 0;
-
-      // Load user's saved code or starter code into CodeMirror
-      const codeToLoad = state.userCode[prob.id] !== undefined ? state.userCode[prob.id] : prob.starter;
-      if (editor) {
-        editor.setValue(codeToLoad);
-        editor.clearHistory();
+      let mdText = prob.statement || "";
+      // Strip duplicate top H1 heading if statement.md already starts with "# L1_01..."
+      mdText = mdText.replace(/^#\s+[^\n]+\n+/, "");
+      if (window.marked) {
+        bodyEl.innerHTML = marked.parse(mdText);
+      } else {
+        bodyEl.textContent = mdText;
       }
+
+      // Load saved user code or starter code
+      const editorEl = document.getElementById("codeEditor");
+      const savedCode = state.userCode[prob.id] !== undefined ? state.userCode[prob.id] : prob.starter;
+      editorEl.value = savedCode;
+      updateLineNumbers();
+      setAutoSaveBadge("saved");
     }
 
     function selectProblem(problemId) {
-      // Save current editor code before switching
-      if (editor && state.activeProblemId) {
-        state.userCode[state.activeProblemId] = editor.getValue();
-        saveState();
+      // Flush current code immediately before switching
+      const editorEl = document.getElementById("codeEditor");
+      if (editorEl && state.activeProblemId) {
+        clearTimeout(saveDebounceTimer);
+        state.userCode[state.activeProblemId] = editorEl.value;
+        saveToStorage();
       }
+
       state.activeProblemId = problemId;
-      saveState();
+      saveToStorage();
       renderSidebar();
-      renderProblemDetails();
+      renderActiveProblem();
     }
 
-    /**
-     * ============================================================================
-     * 4. PYODIDE INITIALIZATION & REAL PYTHON CODE EVALUATION
-     * ============================================================================
-     */
-    async function initPyodideEngine() {
-      const statusDot = document.getElementById("pyodideStatusDot");
-      const statusText = document.getElementById("pyodideStatusText");
-      try {
-        pyodide = await loadPyodide();
-        isPyodideReady = true;
-        statusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
-        statusText.className = "text-emerald-600 font-semibold";
-        statusText.textContent = "Python sẵn sàng";
-        showToast("Môi trường Python 3.11 đã sẵn sàng!", "success");
-      } catch (err) {
-        statusDot.className = "w-2 h-2 rounded-full bg-rose-500";
-        statusText.className = "text-rose-600 font-semibold";
-        statusText.textContent = "Lỗi tải Python";
-        console.error(err);
+    // =========================================================================
+    // 4. CODE EDITOR ENHANCEMENTS (Line Numbers, Tab = 4 spaces, Auto-save)
+    // =========================================================================
+    function updateLineNumbers() {
+      const editorEl = document.getElementById("codeEditor");
+      const lineNumbersEl = document.getElementById("lineNumbers");
+      const lineCount = (editorEl.value.match(/\n/g) || []).length + 1;
+      let linesHtml = "";
+      for (let i = 1; i <= lineCount; i++) {
+        linesHtml += i + "\n";
       }
+      lineNumbersEl.textContent = linesHtml;
     }
 
-    async function runTests(mode = "sample") {
-      if (!isPyodideReady) {
-        showToast("Python đang khởi tạo, vui lòng đợi vài giây...", "warning");
-        return;
-      }
+    function setupEditor() {
+      const editorEl = document.getElementById("codeEditor");
+      const lineNumbersEl = document.getElementById("lineNumbers");
 
-      const prob = getActiveProblem();
-      const userSource = editor.getValue();
-      state.userCode[prob.id] = userSource;
-      saveState();
+      // Synchronize vertical scroll between textarea and line gutter
+      editorEl.addEventListener("scroll", () => {
+        lineNumbersEl.scrollTop = editorEl.scrollTop;
+      });
 
-      const consoleOut = document.getElementById("consoleOutput");
-      const summaryBadge = document.getElementById("consoleSummaryBadge");
-      const runBtn = document.getElementById("runSampleBtn");
-      const subBtn = document.getElementById("submitBtn");
+      // Instant auto-save on every input
+      editorEl.addEventListener("input", () => {
+        updateLineNumbers();
+        if (!state.activeProblemId) return;
+        setAutoSaveBadge("saving");
+        clearTimeout(saveDebounceTimer);
+        saveDebounceTimer = setTimeout(() => {
+          state.userCode[state.activeProblemId] = editorEl.value;
+          saveToStorage();
+        }, 250);
+      });
 
-      runBtn.disabled = true;
-      subBtn.disabled = true;
-      summaryBadge.classList.add("hidden");
-
-      consoleOut.innerHTML = `
-        <div class="flex items-center gap-2 text-sky-700 font-medium py-2">
-          <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-          </svg>
-          <span>Đang thực thi kiểm thử ${mode === "submit" ? "(Tất cả test công khai & test ẩn)" : "(Test công khai)"}...</span>
-        </div>
-      `;
-
-      // Small delay so spinner renders smoothly
-      await new Promise(r => setTimeout(r, 40));
-
-      try {
-        // Prepare test list
-        const testsToRun = mode === "submit"
-          ? [
-              ...(prob.publicTests || []).map(t => ({ ...t, hidden: false })),
-              ...(prob.hiddenTests || []).map(t => ({ ...t, hidden: true }))
-            ]
-          : (prob.publicTests || []).map(t => ({ ...t, hidden: false }));
-
-        // If the loaded zip provided a raw tests.py unittest script and we are submitting,
-        // we also support running custom unittest suites seamlessly!
-        pyodide.globals.set("__USER_CODE__", userSource);
-        pyodide.globals.set("__TEST_CASES__", pyodide.toPy(testsToRun));
-        pyodide.globals.set("__RAW_TESTS_PY__", prob.rawTestsPy || "");
-        pyodide.globals.set("__RUN_MODE__", mode);
-
-        const runnerScript = `
-import traceback
-import sys
-import io
-import unittest
-
-def __evaluate_submission():
-    results = []
-    # Check import restriction
-    for line in __USER_CODE__.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("import ") or stripped.startswith("from "):
-            return [{"name": "Kiểm tra quy định không dùng import", "passed": False, "hidden": False, "error": "Vi phạm quy định: Không được sử dụng câu lệnh import trong bài làm."}]
-
-    # Execute user code in isolated namespace
-    user_ns = {}
-    try:
-        exec(compile(__USER_CODE__, "solution.py", "exec"), user_ns)
-    except Exception:
-        return [{"name": "Biên dịch & Nạp solution.py", "passed": False, "hidden": False, "error": traceback.format_exc(limit=3)}]
-
-    # Run structured test cases first
-    test_list = list(__TEST_CASES__)
-    for idx, tc in enumerate(test_list):
-        t_name = tc["name"]
-        t_code = tc["code"]
-        t_hidden = bool(tc["hidden"])
-        local_ns = dict(user_ns)
-        try:
-            exec(compile(t_code, f"<test_{idx+1}>", "exec"), local_ns)
-            results.append({"name": t_name, "passed": True, "hidden": t_hidden, "error": ""})
-        except AssertionError as ae:
-            msg = str(ae) if str(ae) else "Kết quả trả về chưa khớp với kỳ vọng (AssertionError)."
-            results.append({"name": t_name, "passed": False, "hidden": t_hidden, "error": msg})
-        except Exception:
-            results.append({"name": t_name, "passed": False, "hidden": t_hidden, "error": traceback.format_exc(limit=3)})
-
-    # If raw tests.py exists from uploaded ZIP and has unittest.TestCase classes, execute them too
-    if __RAW_TESTS_PY__ and (__RUN_MODE__ == "submit" or len(results) == 0):
-        try:
-            test_mod_ns = dict(user_ns)
-            # Support "from solution import *" or "import solution" inside tests.py
-            import types
-            sol_mod = types.ModuleType("solution")
-            sol_mod.__dict__.update(user_ns)
-            sys.modules["solution"] = sol_mod
-
-            exec(compile(__RAW_TESTS_PY__, "tests.py", "exec"), test_mod_ns)
-            loader = unittest.TestLoader()
-            suite = unittest.TestSuite()
-            for obj in test_mod_ns.values():
-                if isinstance(obj, type) and issubclass(obj, unittest.TestCase) and obj is not unittest.TestCase:
-                    suite.addTests(loader.loadTestsFromTestCase(obj))
-
-            if suite.countTestCases() > 0:
-                res = unittest.TestResult()
-                suite.run(res)
-                failed_map = {}
-                for test_obj, err_txt in res.failures + res.errors:
-                    failed_map[test_obj.id()] = err_txt
-
-                def collect_tests(s):
-                    for item in s:
-                        if isinstance(item, unittest.TestSuite):
-                            yield from collect_tests(item)
-                        else:
-                            yield item
-
-                for t_item in collect_tests(suite):
-                    tid = t_item.id()
-                    short_name = t_item._testMethodDoc or tid.split(".")[-1]
-                    if tid in failed_map:
-                        results.append({"name": f"UnitTest: {short_name}", "passed": False, "hidden": False, "error": failed_map[tid].strip().splitlines()[-1]})
-                    else:
-                        results.append({"name": f"UnitTest: {short_name}", "passed": True, "hidden": False, "error": ""})
-        except Exception:
-            results.append({"name": "Chạy bộ tests.py từ file ZIP", "passed": False, "hidden": False, "error": traceback.format_exc(limit=3)})
-
-    return results
-
-__evaluate_submission()
-`;
-
-        const pyResults = await pyodide.runPythonAsync(runnerScript);
-        const results = pyResults.toJs({ dict_converter: Object.fromEntries });
-        pyResults.destroy();
-
-        renderTestResults(results, mode, prob);
-      } catch (err) {
-        consoleOut.innerHTML = `<div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-mono whitespace-pre-wrap">${escapeHtml(String(err))}</div>`;
-      } finally {
-        runBtn.disabled = false;
-        subBtn.disabled = false;
-      }
-    }
-
-    function renderTestResults(results, mode, prob) {
-      const consoleOut = document.getElementById("consoleOutput");
-      const summaryBadge = document.getElementById("consoleSummaryBadge");
-
-      const total = results.length;
-      const passedCount = results.filter(r => r.passed).length;
-      const allPassed = total > 0 && passedCount === total;
-
-      // Calculate & persist score if mode === "submit"
-      if (mode === "submit" && total > 0) {
-        const earned = Number(((passedCount / total) * prob.maxScore).toFixed(1));
-        const prevBest = state.scores[prob.id] || 0;
-        if (earned >= prevBest) {
-          state.scores[prob.id] = earned;
-        }
-        saveState();
-        renderSidebar();
-        renderHeaderStats();
-        document.getElementById("problemScorePill").textContent = `${formatViNumber(state.scores[prob.id])} / ${prob.maxScore} điểm`;
-      }
-
-      summaryBadge.classList.remove("hidden");
-      if (allPassed) {
-        summaryBadge.className = "font-bold px-2.5 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-700";
-        summaryBadge.textContent = mode === "submit"
-          ? `Đạt ${passedCount}/${total} test • ${formatViNumber(prob.maxScore)}/${prob.maxScore} điểm`
-          : `Vượt qua ${passedCount}/${total} test mẫu`;
-      } else {
-        summaryBadge.className = "font-bold px-2.5 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800";
-        const earnedNow = total > 0 ? ((passedCount / total) * prob.maxScore).toFixed(1).replace(".", ",") : "0";
-        summaryBadge.textContent = mode === "submit"
-          ? `Đạt ${passedCount}/${total} test • ${earnedNow}/${prob.maxScore} điểm`
-          : `Đạt ${passedCount}/${total} test mẫu`;
-      }
-
-      let html = "";
-      results.forEach((r, idx) => {
-        const displayName = r.hidden ? `Test ẩn #${idx + 1}` : r.name;
-        if (r.passed) {
-          html += `
-            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-emerald-800">
-              <div class="flex items-center gap-2">
-                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">✓</span>
-                <span class="font-medium">${escapeHtml(displayName)}</span>
-              </div>
-              <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-600">PASS</span>
-            </div>
-          `;
-        } else {
-          html += `
-            <div class="px-3 py-2.5 rounded-lg bg-rose-50/90 border border-rose-200 text-rose-900">
-              <div class="flex items-center justify-between mb-1">
-                <div class="flex items-center gap-2">
-                  <span class="w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] font-bold">✕</span>
-                  <span class="font-semibold">${escapeHtml(displayName)}</span>
-                </div>
-                <span class="text-[11px] font-bold uppercase tracking-wide text-rose-600">FAIL</span>
-              </div>
-              ${!r.hidden && r.error ? `<pre class="mt-1.5 p-2 rounded bg-white/90 border border-rose-200/80 text-[11.5px] font-mono text-rose-700 overflow-x-auto whitespace-pre-wrap">${escapeHtml(r.error)}</pre>` : `<p class="text-xs text-rose-700 pl-6">Kết quả chưa chính xác trên bộ kiểm thử ẩn.</p>`}
-            </div>
-          `;
+      // Support Tab key (insert 4 spaces) and keyboard shortcuts
+      editorEl.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = editorEl.selectionStart;
+          const end = editorEl.selectionEnd;
+          editorEl.value = editorEl.value.substring(0, start) + "    " + editorEl.value.substring(end);
+          editorEl.selectionStart = editorEl.selectionEnd = start + 4;
+          editorEl.dispatchEvent(new Event("input"));
+        } else if (e.ctrlKey && e.key === "Enter") {
+          e.preventDefault();
+          if (e.shiftKey) {
+            runGrading("submit");
+          } else {
+            runGrading("sample");
+          }
         }
       });
 
-      consoleOut.innerHTML = html;
+      // Ensure code is saved right before closing or refreshing tab
+      window.addEventListener("beforeunload", () => {
+        if (state.activeProblemId) {
+          state.userCode[state.activeProblemId] = editorEl.value;
+          saveToStorage();
+        }
+      });
     }
 
-    /**
-     * ============================================================================
-     * 5. ZIP FILE LOADER (Parses oop_contest_giangvien.zip automatically)
-     * ============================================================================
-     */
-    async function handleZipUpload(event) {
+    // =========================================================================
+    // 5. ZIP DATASET PARSER (oop_contest_giangvien.zip)
+    // =========================================================================
+    const VIETNAMESE_TITLE_MAP = {
+      "L1_01": "Phân số",
+      "L1_02": "Đồng hồ",
+      "L1_03": "Đa thức",
+      "L1_04": "Danh sách phát",
+      "L1_05": "Thú ảo",
+      "L2_06": "Hình học",
+      "L2_07": "Vườn thú",
+      "L2_08": "Bảng lương",
+      "L2_09": "Gửi xe",
+      "L3_10": "Bảng điểm",
+      "L3_11": "Thư viện",
+      "L3_12": "Cờ caro 3×3",
+      "L3_13": "Giỏ hàng"
+    };
+
+    async function handleZipImport(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       try {
-        showToast("Đang giải nén và đọc bộ đề từ tệp ZIP...", "info");
         const zip = await JSZip.loadAsync(file);
+        const folders = {};
 
-        // Group files by problem folder (e.g., L1_01_fraction, L2_06_shape, ...)
-        const folderMap = {};
-
+        // Group files by problem folder (e.g., oop_contest/L1_01_fraction/...)
         for (const [relativePath, zipEntry] of Object.entries(zip.files)) {
           if (zipEntry.dir) continue;
           const parts = relativePath.split("/").filter(Boolean);
-          // Find folder matching L1_01_..., L2_06_..., etc.
-          const folderName = parts.find(seg => /^L\d+_\d+/i.test(seg));
-          if (!folderName) continue;
+          const folderIdx = parts.findIndex(seg => /^L\d+_\d+/i.test(seg));
+          if (folderIdx === -1) continue;
 
-          if (!folderMap[folderName]) {
-            folderMap[folderName] = {};
-          }
+          const folderName = parts[folderIdx];
           const fileName = parts[parts.length - 1];
-          folderMap[folderName][fileName] = await zipEntry.async("string");
+          if (!folders[folderName]) folders[folderName] = {};
+          folders[folderName][fileName] = await zipEntry.async("string");
         }
 
-        const folderKeys = Object.keys(folderMap).sort();
-        if (folderKeys.length === 0) {
-          showToast("Không tìm thấy thư mục bài tập (L1_01_...) trong file ZIP.", "warning");
+        const folderNames = Object.keys(folders).sort();
+        if (folderNames.length === 0) {
+          showToast("Không tìm thấy thư mục bài tập (dạng L1_01_...) trong file .zip!", "error");
           return;
         }
 
-        const loadedProblems = [];
-        for (const folder of folderKeys) {
-          const files = folderMap[folder];
-          let meta = {};
+        const parsedProblems = [];
+        for (const folderName of folderNames) {
+          const files = folders[folderName];
+          const codeMatch = folderName.match(/^(L(\d+)_\d+)/i);
+          const probCode = codeMatch ? codeMatch[1].toUpperCase() : folderName;
+          const level = codeMatch ? Number(codeMatch[2]) : 1;
+
+          let probJson = {};
           if (files["problem.json"]) {
             try {
-              meta = JSON.parse(files["problem.json"]);
+              probJson = JSON.parse(files["problem.json"]);
             } catch (e) {
-              console.warn("Lỗi parse problem.json ở", folder, e);
+              console.warn("Lỗi parse problem.json cho", folderName, e);
             }
           }
 
-          const codeMatch = folder.match(/^(L(\d+)_\d+)/i);
-          const code = codeMatch ? codeMatch[1].toUpperCase() : folder;
-          const level = meta.level || (codeMatch ? parseInt(codeMatch[2], 10) : 1);
-          const defaultScore = level === 1 ? 10 : level === 2 ? 15 : 20;
-
-          // Extract title from statement.md first heading or problem.json
-          let title = meta.title || meta.name || folder.replace(/^L\d+_\d+_/i, "");
-          let statementMd = files["statement.md"] || meta.statement || "";
-          const h1Match = statementMd.match(/^#\s+(?:L\d+_\d+\s*[–-]\s*)?(.+)$/m);
-          if (h1Match) {
-            title = h1Match[1].trim();
-            // Remove duplicate top H1 from markdown body since header renders it
-            statementMd = statementMd.replace(/^#\s+.+\n+/, "");
+          // Extract Vietnamese title from problem.json, statement.md, or fallback map
+          let title = probJson.title || VIETNAMESE_TITLE_MAP[probCode] || folderName;
+          if (files["statement.md"]) {
+            const firstHeading = files["statement.md"].match(/^#\s+L\d+_\d+\s*[–-]\s*(.+)$/m);
+            if (firstHeading && firstHeading[1]) {
+              title = firstHeading[1].trim();
+            }
           }
 
-          // Extract test cases if problem.json provides them
-          const publicTests = [];
-          const hiddenTests = [];
-          if (Array.isArray(meta.tests)) {
-            meta.tests.forEach((t, i) => {
-              const entry = {
-                name: t.name || `Test #${i + 1}`,
-                code: t.code || t.script || ""
-              };
-              if (entry.code) {
-                if (t.hidden || t.is_hidden) hiddenTests.push(entry);
-                else publicTests.push(entry);
-              }
+          const maxScore = Number(probJson.points || probJson.max_score || probJson.score || (level === 1 ? 10 : level === 2 ? 15 : 20));
+
+          // Normalize test cases from problem.json
+          let normalizedTests = [];
+          const rawTests = probJson.tests || probJson.test_cases || [];
+          const publicTests = probJson.public_tests || [];
+          const hiddenTests = probJson.hidden_tests || [];
+
+          if (Array.isArray(rawTests) && rawTests.length > 0) {
+            normalizedTests = rawTests.map((t, idx) => ({
+              name: t.name || t.description || `Test #${idx + 1}`,
+              is_hidden: Boolean(t.is_hidden || t.hidden),
+              code: t.code || t.test_code || t.assert || "",
+              weight: Number(t.points || t.weight || 1)
+            }));
+          } else {
+            publicTests.forEach((t, idx) => {
+              normalizedTests.push({
+                name: t.name || `Test công khai #${idx + 1}`,
+                is_hidden: false,
+                code: typeof t === "string" ? t : (t.code || t.test_code || ""),
+                weight: Number(t.points || t.weight || 1)
+              });
+            });
+            hiddenTests.forEach((t, idx) => {
+              normalizedTests.push({
+                name: t.name || `Test ẩn #${idx + 1}`,
+                is_hidden: true,
+                code: typeof t === "string" ? t : (t.code || t.test_code || ""),
+                weight: Number(t.points || t.weight || 1)
+              });
             });
           }
 
-          loadedProblems.push({
-            id: folder,
-            code: code,
+          parsedProblems.push({
+            id: folderName,
+            code: probCode,
             title: title,
             level: level,
-            maxScore: meta.points || meta.score || meta.max_score || defaultScore,
-            statement: statementMd,
-            starter: files["starter.py"] || "# Viết code của bạn tại đây\n",
-            publicTests: publicTests,
-            hiddenTests: hiddenTests,
-            rawTestsPy: files["tests.py"] || ""
+            maxScore: maxScore,
+            statement: files["statement.md"] || probJson.statement || "Không có nội dung đề bài.",
+            starter: files["starter.py"] || probJson.starter_code || "# Viết code của bạn tại đây\n",
+            tests: normalizedTests,
+            tests_py: files["tests.py"] || ""
           });
         }
 
-        state.problems = loadedProblems;
-        state.activeProblemId = loadedProblems[0].id;
-        state.datasetLabel = file.name.replace(/\.zip$/i, "");
-        saveState();
+        state.problems = parsedProblems;
+        state.datasetSource = file.name;
+        if (!state.problems.some(p => p.id === state.activeProblemId)) {
+          state.activeProblemId = state.problems[0].id;
+        }
 
-        renderHeaderStats();
+        saveToStorage();
+        renderHeader();
         renderSidebar();
-        renderProblemDetails();
-        showToast(`Đã nạp thành công ${loadedProblems.length} bài tập từ ${file.name}!`, "success");
+        renderActiveProblem();
+        showToast(`Đã nạp thành công ${parsedProblems.length} bài tập từ ${file.name}!`, "success");
       } catch (err) {
         console.error(err);
-        showToast("Lỗi khi đọc tệp ZIP: " + err.message, "warning");
+        showToast("Lỗi giải nén tệp .zip: " + err.message, "error");
       } finally {
         event.target.value = "";
       }
     }
 
-    /**
-     * ============================================================================
-     * 6. UTILITIES (Offline Export, Mobile Tabs, Resizer, Toasts)
-     * ============================================================================
-     */
-    function exportStandaloneHtml() {
-      // Save latest code first
-      if (editor && state.activeProblemId) {
-        state.userCode[state.activeProblemId] = editor.getValue();
-        saveState();
+    // =========================================================================
+    // 6. PYODIDE IN-BROWSER PYTHON EXECUTION & GRADING ENGINE
+    // =========================================================================
+    async function initPyodideEngine() {
+      const dot = document.getElementById("pyodideDot");
+      const text = document.getElementById("pyodideText");
+      try {
+        pyodide = await loadPyodide();
+        isPyodideReady = true;
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        text.className = "text-emerald-700 font-semibold";
+        text.textContent = "Python sẵn sàng";
+      } catch (err) {
+        console.error("Pyodide failed to load:", err);
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        text.className = "text-rose-600 font-semibold";
+        text.textContent = "Lỗi tải Python";
       }
-      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    }
+
+    async function runGrading(mode) {
+      const consoleEl = document.getElementById("consoleOutput");
+      const badgeEl = document.getElementById("gradeBadge");
+
+      if (!isPyodideReady || !pyodide) {
+        showToast("Môi trường Python đang khởi tạo, vui lòng đợi vài giây...", "info");
+        return;
+      }
+
+      const prob = getActiveProblem();
+      const userCode = document.getElementById("codeEditor").value;
+
+      // Save code immediately on run/submit
+      state.userCode[prob.id] = userCode;
+      saveToStorage();
+
+      badgeEl.classList.add("hidden");
+      consoleEl.innerHTML = `<div class="flex items-center gap-2 text-sky-700 font-sans">
+        <span class="inline-block w-3.5 h-3.5 border-2 border-sky-600 border-t-transparent rounded-full animate-spin"></span>
+        <span>Đang biên dịch và chấm bài (${mode === "sample" ? "Test công khai" : "Toàn bộ test"})...</span>
+      </div>`;
+
+      // Small delay so UI renders spinner smoothly
+      await new Promise(r => setTimeout(r, 40));
+
+      try {
+        // Write user's solution.py into Pyodide virtual filesystem
+        pyodide.FS.writeFile("solution.py", userCode);
+
+        const allTests = Array.isArray(prob.tests) ? prob.tests : [];
+        const selectedTests = mode === "sample"
+          ? allTests.filter(t => !t.is_hidden)
+          : allTests;
+
+        const payload = JSON.stringify({
+          mode: mode,
+          userCode: userCode,
+          tests: selectedTests,
+          testsPy: prob.tests_py || "",
+          maxScore: prob.maxScore
+        });
+
+        pyodide.globals.set("_grade_payload_json", payload);
+
+        const runnerScript = `
+import json, sys, io, traceback, importlib, unittest
+
+payload = json.loads(_grade_payload_json)
+mode = payload["mode"]
+user_code = payload["userCode"]
+tests = payload["tests"]
+tests_py = payload["testsPy"]
+max_score = float(payload["maxScore"])
+
+results = []
+syntax_or_import_error = None
+
+# Clean cached solution module if previously imported
+if "solution" in sys.modules:
+    del sys.modules["solution"]
+
+# 1. If structured JSON test cases exist, execute each test case independently
+if len(tests) > 0:
+    for idx, t in enumerate(tests):
+        t_name = t.get("name", f"Test #{idx+1}")
+        t_code = t.get("code", "")
+        is_hidden = bool(t.get("is_hidden", False))
+        weight = float(t.get("weight", 1.0))
+
+        stdout_buf = io.StringIO()
+        old_stdout = sys.stdout
+        sys.stdout = stdout_buf
+        ns = {}
+        try:
+            exec(user_code, ns)
+            if t_code.strip():
+                exec(t_code, ns)
+            results.append({
+                "name": t_name,
+                "passed": True,
+                "hidden": is_hidden,
+                "weight": weight,
+                "error": "",
+                "output": stdout_buf.getvalue()
+            })
+        except Exception as e:
+            tb = traceback.format_exc()
+            # Extract clean error summary
+            err_msg = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
+            results.append({
+                "name": t_name,
+                "passed": False,
+                "hidden": is_hidden,
+                "weight": weight,
+                "error": err_msg,
+                "traceback": tb,
+                "output": stdout_buf.getvalue()
+            })
+        finally:
+            sys.stdout = old_stdout
+
+# 2. Fallback to tests.py if no JSON tests were defined
+elif tests_py.strip():
+    with open("tests.py", "w", encoding="utf-8") as f:
+        f.write(tests_py)
+    if "tests" in sys.modules:
+        del sys.modules["tests"]
+    try:
+        import solution
+        import tests as test_mod
+        loader = unittest.TestLoader()
+        suite = loader.loadTestsFromModule(test_mod)
+        for test_case in suite:
+            res = unittest.TestResult()
+            test_case.run(res)
+            t_id = test_case.id().split(".")[-1]
+            if res.wasSuccessful():
+                results.append({"name": t_id, "passed": True, "hidden": False, "weight": 1.0, "error": ""})
+            else:
+                fail_msg = res.failures[0][1] if res.failures else res.errors[0][1]
+                last_line = [ln for ln in fail_msg.strip().splitlines() if ln.strip()][-1]
+                results.append({"name": t_id, "passed": False, "hidden": False, "weight": 1.0, "error": last_line})
+    except Exception as e:
+        syntax_or_import_error = traceback.format_exc()
+
+total_weight = sum(r["weight"] for r in results) if results else 1.0
+passed_weight = sum(r["weight"] for r in results if r["passed"])
+earned_score = round((passed_weight / total_weight) * max_score, 1) if results else 0.0
+
+json.dumps({
+    "results": results,
+    "earnedScore": earned_score,
+    "maxScore": max_score,
+    "fatalError": syntax_or_import_error
+})
+`;
+
+        const rawResult = await pyodide.runPythonAsync(runnerScript);
+        const report = JSON.parse(rawResult);
+
+        renderGradingReport(prob, mode, report);
+      } catch (err) {
+        consoleEl.innerHTML = `<div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 whitespace-pre-wrap">${escapeHtml(String(err))}</div>`;
+      }
+    }
+
+    function renderGradingReport(prob, mode, report) {
+      const consoleEl = document.getElementById("consoleOutput");
+      const badgeEl = document.getElementById("gradeBadge");
+
+      if (report.fatalError) {
+        badgeEl.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700";
+        badgeEl.textContent = "Lỗi biên dịch / chạy";
+        badgeEl.classList.remove("hidden");
+        consoleEl.innerHTML = `<div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 whitespace-pre-wrap">${escapeHtml(report.fatalError)}</div>`;
+        return;
+      }
+
+      const results = report.results || [];
+      const passedCount = results.filter(r => r.passed).length;
+      const totalCount = results.length;
+      const allPassed = totalCount > 0 && passedCount === totalCount;
+
+      // Update stored score when submitting
+      if (mode === "submit") {
+        const prevBest = Number(state.userScores[prob.id] || 0);
+        const newScore = Number(report.earnedScore || 0);
+        if (state.userScores[prob.id] === undefined || newScore >= prevBest) {
+          state.userScores[prob.id] = newScore;
+        }
+        saveToStorage();
+        renderHeader();
+        renderSidebar();
+      }
+
+      badgeEl.className = allPassed
+        ? "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700"
+        : "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+      badgeEl.textContent = mode === "submit"
+        ? `Điểm: ${formatScoreVi(report.earnedScore)}/${prob.maxScore} (${passedCount}/${totalCount} test)`
+        : `Chạy thử: ${passedCount}/${totalCount} test đạt`;
+      badgeEl.classList.remove("hidden");
+
+      if (totalCount === 0) {
+        consoleEl.innerHTML = `<p class="font-sans text-slate-500">Không có test case nào trong chế độ này.</p>`;
+        return;
+      }
+
+      let html = `<div class="space-y-2">`;
+      results.forEach((r, idx) => {
+        const tag = r.hidden ? `<span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-sans font-semibold">Test ẩn</span>` : "";
+        if (r.passed) {
+          html += `
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-emerald-800">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-emerald-600">✓</span>
+                <span class="font-sans font-medium truncate">Test ${idx + 1}: ${escapeHtml(r.name)}</span>
+                ${tag}
+              </div>
+              <span class="text-xs font-semibold text-emerald-600 shrink-0">Đạt</span>
+            </div>`;
+        } else {
+          html += `
+            <div class="px-3 py-2 rounded-lg bg-rose-50/90 border border-rose-200 text-rose-800 space-y-1">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-bold text-rose-600">✗</span>
+                  <span class="font-sans font-semibold truncate">Test ${idx + 1}: ${escapeHtml(r.name)}</span>
+                  ${tag}
+                </div>
+                <span class="text-xs font-semibold text-rose-600 shrink-0">Sai</span>
+              </div>
+              ${!r.hidden && r.error ? `<div class="text-xs text-rose-700 pl-5 break-all">${escapeHtml(r.error)}</div>` : ""}
+            </div>`;
+        }
+      });
+      html += `</div>`;
+      consoleEl.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. BACKUP / RESTORE JSON & DOWNLOAD STANDALONE OFFLINE HTML
+    // =========================================================================
+    function exportJsonBackup() {
+      const editorEl = document.getElementById("codeEditor");
+      if (editorEl && state.activeProblemId) {
+        state.userCode[state.activeProblemId] = editorEl.value;
+        saveToStorage();
+      }
+
+      const payload = {
+        app: "OOP_Contest_Arena",
+        exportedAt: new Date().toISOString(),
+        studentName: state.studentName,
+        studentId: state.studentId,
+        userCode: state.userCode,
+        userScores: state.userScores,
+        activeProblemId: state.activeProblemId
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      triggerDownload(blob, `OOP_Contest_Backup_${state.studentId || "student"}.json`);
+      showToast("Đã xuất tệp sao lưu bài làm (.json)!", "success");
+    }
+
+    async function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || typeof data !== "object" || !data.userCode) {
+          throw new Error("Tệp JSON không hợp lệ.");
+        }
+        state.userCode = { ...state.userCode, ...data.userCode };
+        if (data.userScores) state.userScores = { ...state.userScores, ...data.userScores };
+        if (data.studentName) state.studentName = data.studentName;
+        if (data.studentId) state.studentId = data.studentId;
+        if (data.activeProblemId && state.problems.some(p => p.id === data.activeProblemId)) {
+          state.activeProblemId = data.activeProblemId;
+        }
+        saveToStorage();
+        renderHeader();
+        renderSidebar();
+        renderActiveProblem();
+        showToast("Đã khôi phục toàn bộ code và điểm số!", "success");
+      } catch (err) {
+        showToast("Lỗi khôi phục: " + err.message, "error");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function downloadStandaloneHtml() {
+      // Flush current code into state first
+      const editorEl = document.getElementById("codeEditor");
+      if (editorEl && state.activeProblemId) {
+        state.userCode[state.activeProblemId] = editorEl.value;
+        saveToStorage();
+      }
+
+      const docClone = document.documentElement.cloneNode(true);
+      const htmlContent = "<!DOCTYPE html>\n" + docClone.outerHTML;
       const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      triggerDownload(blob, "index.html");
+      showToast("Đã tải xuống tệp index.html để chạy Offline hoặc đưa lên GitHub Pages!", "success");
+    }
+
+    function triggerDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "OOP_Contest_Offline.html";
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("Đã tải xuống bản HTML dùng offline!", "success");
+    }
+
+    // =========================================================================
+    // 8. MODAL, MOBILE TABS & TOAST HELPERS
+    // =========================================================================
+    function openModal({ title, message, showProfileInputs = false, onConfirm }) {
+      const modal = document.getElementById("customModal");
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMessage").textContent = message;
+
+      const inputGroup = document.getElementById("modalInputGroup");
+      if (showProfileInputs) {
+        inputGroup.classList.remove("hidden");
+        document.getElementById("modalNameInput").value = state.studentName;
+        document.getElementById("modalIdInput").value = state.studentId;
+      } else {
+        inputGroup.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      const close = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      document.getElementById("modalCancelBtn").onclick = close;
+      document.getElementById("modalConfirmBtn").onclick = () => {
+        if (onConfirm) onConfirm();
+        close();
+      };
     }
 
     function switchMobileTab(tabName) {
-      if (window.innerWidth >= 1024) return;
       const cols = {
-        list: document.getElementById("col-list"),
-        problem: document.getElementById("col-problem"),
+        problems: document.getElementById("col-problems"),
+        statement: document.getElementById("col-statement"),
         editor: document.getElementById("col-editor")
       };
       Object.entries(cols).forEach(([key, el]) => {
@@ -1737,170 +1509,101 @@ __evaluate_submission()
       });
 
       document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
-        const active = btn.dataset.mobileTab === tabName;
-        btn.className = `mobile-tab-btn flex-1 py-2.5 text-center border-b-2 transition ${
-          active ? "border-[#0070c0] text-[#0070c0]" : "border-transparent text-slate-500"
-        }`;
-      });
-
-      if (tabName === "editor" && editor) {
-        setTimeout(() => editor.refresh(), 20);
-      }
-    }
-
-    function setupConsoleResizer() {
-      const resizer = document.getElementById("consoleResizer");
-      const consolePanel = document.getElementById("consolePanel");
-      let isResizing = false;
-
-      resizer.addEventListener("mousedown", () => {
-        isResizing = true;
-        document.body.style.cursor = "row-resize";
-      });
-
-      window.addEventListener("mousemove", (e) => {
-        if (!isResizing) return;
-        const parentRect = consolePanel.parentElement.getBoundingClientRect();
-        const newHeight = parentRect.bottom - e.clientY;
-        if (newHeight >= 110 && newHeight <= parentRect.height * 0.7) {
-          consolePanel.style.height = `${newHeight}px`;
-          if (editor) editor.refresh();
-        }
-      });
-
-      window.addEventListener("mouseup", () => {
-        if (isResizing) {
-          isResizing = false;
-          document.body.style.cursor = "";
+        if (btn.dataset.mobileTab === tabName) {
+          btn.className = "mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg bg-sky-100 text-sky-800 transition";
+        } else {
+          btn.className = "mobile-tab-btn flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition";
         }
       });
     }
 
-    function showToast(message, type = "info") {
+    function showToast(msg, type = "info") {
       const container = document.getElementById("toastContainer");
-      const colors = {
-        success: "bg-slate-900 text-white border-emerald-500",
-        warning: "bg-slate-900 text-white border-amber-400",
-        info: "bg-slate-900 text-white border-sky-400"
-      };
       const toast = document.createElement("div");
-      toast.className = `px-4 py-2.5 rounded-xl shadow-lg border-l-4 text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-      toast.textContent = message;
+      const bgMap = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-800 text-white"
+      };
+      toast.className = `${bgMap[type] || bgMap.info} text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300`;
+      toast.textContent = msg;
       container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove("translate-y-2", "opacity-0");
-      });
-
       setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
+        toast.style.opacity = "0";
         setTimeout(() => toast.remove(), 300);
       }, 3200);
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    /**
-     * ============================================================================
-     * 7. BOOTSTRAP APPLICATION ON LOAD
-     * ============================================================================
-     */
+    // =========================================================================
+    // 9. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      loadSavedState();
-
-      // Initialize CodeMirror
-      editor = CodeMirror.fromTextArea(document.getElementById("codeEditorTextarea"), {
-        mode: "python",
-        lineNumbers: true,
-        indentUnit: 4,
-        tabSize: 4,
-        indentWithTabs: false,
-        matchBrackets: true,
-        autoCloseBrackets: true,
-        extraKeys: {
-          "Tab": (cm) => {
-            if (cm.somethingSelected()) {
-              cm.indentSelection("add");
-            } else {
-              cm.replaceSelection("    ", "end");
-            }
-          },
-          "Ctrl-Enter": () => runTests("sample"),
-          "Cmd-Enter": () => runTests("sample"),
-          "Ctrl-Shift-Enter": () => runTests("submit"),
-          "Cmd-Shift-Enter": () => runTests("submit")
-        }
-      });
-
-      editor.on("change", () => {
-        if (state.activeProblemId) {
-          state.userCode[state.activeProblemId] = editor.getValue();
-          saveState();
-        }
-      });
-
-      // Render initial UI
-      renderHeaderStats();
+      loadFromStorage();
+      setupEditor();
+      renderHeader();
       renderSidebar();
-      renderProblemDetails();
+      renderActiveProblem();
+      initPyodideEngine();
 
-      // Wire up Buttons
-      document.getElementById("runSampleBtn").addEventListener("click", () => runTests("sample"));
-      document.getElementById("submitBtn").addEventListener("click", () => runTests("submit"));
+      // Bind Header & Toolbar Actions
+      document.getElementById("zipInput").addEventListener("change", handleZipImport);
+      document.getElementById("exportJsonBtn").addEventListener("click", exportJsonBackup);
+      document.getElementById("importJsonInput").addEventListener("change", importJsonBackup);
+      document.getElementById("downloadHtmlBtn").addEventListener("click", downloadStandaloneHtml);
 
-      document.getElementById("resetCodeBtn").addEventListener("click", () => {
+      document.getElementById("runSampleBtn").addEventListener("click", () => runGrading("sample"));
+      document.getElementById("submitBtn").addEventListener("click", () => runGrading("submit"));
+
+      document.getElementById("resetStarterBtn").addEventListener("click", () => {
         const prob = getActiveProblem();
-        editor.setValue(prob.starter);
-        state.userCode[prob.id] = prob.starter;
-        saveState();
-        showToast("Đã khôi phục code ban đầu của bài " + prob.code, "info");
+        openModal({
+          title: "Khôi phục code ban đầu",
+          message: `Bạn có chắc muốn xóa code hiện tại của bài "${prob.code} – ${prob.title}" và đặt lại về khung code mẫu ban đầu không?`,
+          onConfirm: () => {
+            const editorEl = document.getElementById("codeEditor");
+            editorEl.value = prob.starter;
+            state.userCode[prob.id] = prob.starter;
+            updateLineNumbers();
+            saveToStorage();
+            showToast("Đã khôi phục code ban đầu!", "info");
+          }
+        });
       });
 
       document.getElementById("clearConsoleBtn").addEventListener("click", () => {
-        document.getElementById("consoleSummaryBadge").classList.add("hidden");
-        document.getElementById("consoleOutput").innerHTML = `<p class="text-slate-400">Đã xóa nhật ký kiểm thử.</p>`;
+        document.getElementById("gradeBadge").classList.add("hidden");
+        document.getElementById("consoleOutput").innerHTML = `<p class="font-sans text-slate-400">Đã xóa nhật ký kiểm thử.</p>`;
       });
 
-      document.getElementById("zipUploadInput").addEventListener("change", handleZipUpload);
-      document.getElementById("downloadHtmlBtn").addEventListener("click", exportStandaloneHtml);
-
-      // Student Profile Modal
-      const modal = document.getElementById("profileModal");
-      document.getElementById("studentBadgeBtn").addEventListener("click", () => {
-        document.getElementById("inputStudentName").value = state.studentName;
-        document.getElementById("inputStudentId").value = state.studentId;
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      });
-      document.getElementById("cancelProfileBtn").addEventListener("click", () => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      });
-      document.getElementById("saveProfileBtn").addEventListener("click", () => {
-        const n = document.getElementById("inputStudentName").value.trim();
-        const id = document.getElementById("inputStudentId").value.trim();
-        if (n) state.studentName = n;
-        if (id) state.studentId = id;
-        saveState();
-        renderHeaderStats();
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-        showToast("Đã cập nhật thông tin thí sinh", "success");
+      document.getElementById("editProfileBtn").addEventListener("click", () => {
+        openModal({
+          title: "Thông tin người dùng",
+          message: "Cập nhật họ tên và mã số sinh viên hiển thị trên thanh tiêu đề:",
+          showProfileInputs: true,
+          onConfirm: () => {
+            const newName = document.getElementById("modalNameInput").value.trim();
+            const newId = document.getElementById("modalIdInput").value.trim();
+            if (newName) state.studentName = newName;
+            if (newId) state.studentId = newId;
+            saveToStorage();
+            renderHeader();
+            showToast("Đã cập nhật thông tin cá nhân!", "success");
+          }
+        });
       });
 
       // Mobile Tab Listeners
       document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => switchMobileTab(btn.dataset.mobileTab));
       });
-
-      setupConsoleResizer();
-      initPyodideEngine();
     });
   </script>
 </body>
