@@ -14,6 +14,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <!-- Marked.js for clean Markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- CodeMirror 5 Light Theme & Python Mode -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
   <!-- Pyodide for real in-browser Python execution -->
   <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
 
@@ -24,8 +31,15 @@
       color: #1e293b;
     }
 
-    code, pre, textarea.code-input, .line-numbers {
+    code, pre, textarea.code-input, .line-numbers, .CodeMirror {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Prevent any stray SVG from scaling uncontrollably */
+    svg {
+      max-width: 100%;
+      max-height: 100%;
+      flex-shrink: 0;
     }
 
     /* Custom subtle scrollbars */
@@ -104,10 +118,60 @@
     }
     .problem-prose ul {
       list-style-type: disc;
-    /* Line-numbered code editor with transparent overlay syntax highlighting */
-    .editor-wrapper {
-      display: flex;
+    }
+    .problem-prose ol {
+      list-style-type: decimal;
+    }
+    .problem-prose code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.84em;
+      border: 1px solid #e2e8f0;
+    }
+    .problem-prose pre {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.6rem;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+      margin-bottom: 0.85rem;
+    }
+    .problem-prose pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .problem-prose blockquote {
+      border-left: 3px solid #0284c7;
+      background: #f0f9ff;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin-bottom: 0.85rem;
+      color: #0c4a6e;
+    }
+
+    /* Editor Container & Safe Fallback Layer */
+    .editor-host {
       position: relative;
+      flex: 1 1 0%;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Visible fallback editor when CodeMirror is loading or unavailable */
+    .fallback-editor-box {
+      display: flex;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: #ffffff;
     }
     .line-numbers {
@@ -118,12 +182,11 @@
       background-color: #f8fafc;
       border-right: 1px solid #e2e8f0;
       font-size: 13.5px;
-      line-height: 1.55;
-      min-width: 54px;
+      line-height: 1.6;
+      min-width: 50px;
       overflow: hidden;
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-    .editor-surface {
+    .fallback-surface {
       position: relative;
       flex: 1;
       overflow: hidden;
@@ -135,9 +198,8 @@
       inset: 0;
       margin: 0;
       padding: 14px 16px;
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13.5px;
-      line-height: 1.55;
+      line-height: 1.6;
       letter-spacing: 0px;
       tab-size: 4;
       -moz-tab-size: 4;
@@ -165,17 +227,62 @@
       -webkit-text-fill-color: transparent;
     }
 
-    /* VS Code / CodeMirror Light Syntax Tokens */
-    .tok-kw { color: #0000ff; font-weight: 500; }
-    .tok-ctrl { color: #7c3aed; font-weight: 500; }
-    .tok-defname { color: #0369a1; font-weight: 600; }
-    .tok-self { color: #9a3412; font-style: italic; }
-    .tok-builtin { color: #0284c7; }
-    .tok-str { color: #a31515; }
-    .tok-doc { color: #15803d; font-style: italic; }
-    .tok-com { color: #64748b; font-style: italic; }
-    .tok-num { color: #098658; }
-    .tok-op { color: #334155; }
+    /* CodeMirror 5 Light Theme (Exact Original Palette) */
+    .CodeMirror {
+      position: absolute !important;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace !important;
+      font-size: 13.5px;
+      line-height: 1.6;
+      background: #ffffff;
+      color: #1e293b;
+    }
+    .CodeMirror-gutters {
+      background: #f8fafc !important;
+      border-right: 1px solid #e2e8f0 !important;
+      color: #94a3b8 !important;
+    }
+    .CodeMirror-linenumber {
+      color: #94a3b8 !important;
+      padding: 0 8px 0 6px;
+    }
+    .CodeMirror-activeline-background {
+      background: #f1f5f9 !important;
+    }
+    .CodeMirror-cursor {
+      border-left: 1.5px solid #0f172a !important;
+    }
+    .CodeMirror-selected {
+      background: #bae6fd !important;
+    }
+
+    /* CodeMirror Python Syntax Tokens (Original Light Theme) */
+    .cm-s-default .cm-keyword { color: #770088 !important; font-weight: 600; }
+    .cm-s-default .cm-def { color: #0000ff !important; font-weight: 600; }
+    .cm-s-default .cm-variable { color: #1e293b; }
+    .cm-s-default .cm-variable-2 { color: #0055aa !important; }
+    .cm-s-default .cm-variable-3, .cm-s-default .cm-type { color: #008855 !important; }
+    .cm-s-default .cm-builtin { color: #3300aa !important; }
+    .cm-s-default .cm-atom { color: #221199 !important; font-weight: 500; }
+    .cm-s-default .cm-number { color: #116644 !important; }
+    .cm-s-default .cm-string, .cm-s-default .cm-string-2 { color: #aa1111 !important; }
+    .cm-s-default .cm-comment { color: #aa5500 !important; font-style: italic; }
+    .cm-s-default .cm-operator { color: #334155; }
+    .cm-s-default .cm-meta { color: #555555; }
+    .cm-s-default .cm-property { color: #0f172a; }
+
+    /* Fallback Token Colors Matching CodeMirror Light */
+    .tok-kw { color: #770088; font-weight: 600; }
+    .tok-ctrl { color: #770088; font-weight: 600; }
+    .tok-defname { color: #0000ff; font-weight: 600; }
+    .tok-self { color: #0055aa; }
+    .tok-builtin { color: #3300aa; }
+    .tok-str { color: #aa1111; }
+    .tok-doc { color: #aa1111; }
+    .tok-com { color: #aa5500; font-style: italic; }
+    .tok-num { color: #116644; }
   </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
@@ -338,12 +445,17 @@
         <div class="flex items-center gap-2 text-xs bg-white px-2.5 py-1 rounded-full border border-slate-200">
           <span id="pyodideDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="pyodideStatusLabel" class="font-semibold text-slate-600">Đang tải Python...</span>
-      <!-- Line-Numbered Syntax-Highlighted Python Editor -->
-      <div class="editor-wrapper flex-1 min-h-[240px] overflow-hidden border-b border-slate-200">
-        <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
-        <div class="editor-surface">
-          <pre id="codeHighlightLayer" class="code-highlight-layer" aria-hidden="true"></pre>
-          <textarea id="codeEditor" class="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="# Nhập mã nguồn Python của bạn tại đây..."></textarea>
+        </div>
+      </div>
+
+      <!-- CodeMirror / Safe Fallback Python Editor -->
+      <div id="editorHost" class="editor-host border-b border-slate-200">
+        <div id="fallbackEditorBox" class="fallback-editor-box">
+          <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
+          <div class="fallback-surface">
+            <pre id="codeHighlightLayer" class="code-highlight-layer" aria-hidden="true"></pre>
+            <textarea id="codeEditor" class="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="# Nhập mã nguồn Python của bạn tại đây..."></textarea>
+          </div>
         </div>
       </div>
 
@@ -1569,6 +1681,30 @@ assert ok2`
     let pyodide = null;
     let isPyodideReady = false;
     let saveDebounceTimer = null;
+    let cmInstance = null;
+
+    function getEditorValue() {
+      if (cmInstance) return cmInstance.getValue();
+      const el = document.getElementById("codeEditor");
+      return el ? el.value : "";
+    }
+
+    function setEditorValue(codeStr) {
+      const val = typeof codeStr === "string" ? codeStr : "";
+      const el = document.getElementById("codeEditor");
+      if (el) {
+        el.value = val;
+        syncEditorSyntaxAndLines();
+      }
+      if (cmInstance) {
+        if (cmInstance.getValue() !== val) {
+          cmInstance.setValue(val);
+        }
+        requestAnimationFrame(() => {
+          if (cmInstance) cmInstance.refresh();
+        });
+      }
+    }
 
     function loadStateFromStorage() {
       try {
@@ -1846,18 +1982,15 @@ assert ok2`
       document.getElementById("problemStatementBody").innerHTML = marked.parse(cleanedStatement);
 
       // Load saved code or starter code
-      const editor = document.getElementById("codeEditor");
       const savedCode = state.userCode[prob.id];
-      editor.value = typeof savedCode === "string" ? savedCode : (prob.starter || "");
-      syncEditorSyntaxAndLines();
+      setEditorValue(typeof savedCode === "string" ? savedCode : (prob.starter || ""));
       setAutoSaveStatus("saved");
     }
 
     function selectProblem(problemId) {
-      const editor = document.getElementById("codeEditor");
       if (state.activeProblemId) {
         clearTimeout(saveDebounceTimer);
-        state.userCode[state.activeProblemId] = editor.value;
+        state.userCode[state.activeProblemId] = getEditorValue();
       }
       state.activeProblemId = problemId;
       persistStateToStorage();
@@ -1871,12 +2004,22 @@ assert ok2`
     }
 
     // =========================================================================
-    // 4. LINE-NUMBERED EDITOR INTERACTIONS (TAB, AUTO-INDENT, AUTO-SAVE)
+    // 4. CODEMIRROR 5 + FALLBACK EDITOR INTERACTIONS
     // =========================================================================
+    function scheduleCodeAutoSave(codeValue) {
+      setAutoSaveStatus("saving");
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        state.userCode[state.activeProblemId] = codeValue;
+        persistStateToStorage();
+      }, 250);
+    }
+
     function initEditorBehaviors() {
       const editor = document.getElementById("codeEditor");
       const lineNumbers = document.getElementById("lineNumbers");
       const highlightLayer = document.getElementById("codeHighlightLayer");
+      if (!editor || !lineNumbers) return;
 
       // Sync scroll between textarea, syntax highlight layer, and line numbers
       editor.addEventListener("scroll", () => {
@@ -1887,18 +2030,13 @@ assert ok2`
         }
       });
 
-      // Immediate auto-save and syntax highlight on input
+      // Immediate auto-save and syntax highlight on input (for fallback mode)
       editor.addEventListener("input", () => {
         syncEditorSyntaxAndLines();
-        setAutoSaveStatus("saving");
-        clearTimeout(saveDebounceTimer);
-        saveDebounceTimer = setTimeout(() => {
-          state.userCode[state.activeProblemId] = editor.value;
-          persistStateToStorage();
-        }, 250);
+        scheduleCodeAutoSave(editor.value);
       });
 
-      // Keyboard enhancements: Tab (4 spaces), Auto-indent after ':', Ctrl+Enter, Ctrl+Shift+Enter
+      // Keyboard enhancements for fallback textarea
       editor.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
           e.preventDefault();
@@ -1943,10 +2081,73 @@ assert ok2`
         }
       });
 
+      // Upgrade to CodeMirror 5 if loaded safely from CDN
+      if (typeof window.CodeMirror !== "undefined") {
+        try {
+          const host = document.getElementById("editorHost");
+          const fallbackBox = document.getElementById("fallbackEditorBox");
+
+          cmInstance = window.CodeMirror(host, {
+            value: editor.value || "",
+            mode: "python",
+            theme: "default",
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            matchBrackets: true,
+            autoCloseBrackets: true,
+            styleActiveLine: true,
+            extraKeys: {
+              "Tab": function(cm) {
+                if (cm.somethingSelected()) {
+                  cm.indentSelection("add");
+                } else {
+                  cm.replaceSelection("    ", "end");
+                }
+              },
+              "Ctrl-Enter": function() {
+                runEvaluation("sample");
+              },
+              "Cmd-Enter": function() {
+                runEvaluation("sample");
+              },
+              "Shift-Ctrl-Enter": function() {
+                runEvaluation("submit");
+              },
+              "Shift-Cmd-Enter": function() {
+                runEvaluation("submit");
+              }
+            }
+          });
+
+          // Hide fallback layer only after CodeMirror successfully mounted
+          if (fallbackBox) {
+            fallbackBox.style.display = "none";
+          }
+
+          cmInstance.on("change", () => {
+            const val = cmInstance.getValue();
+            editor.value = val;
+            scheduleCodeAutoSave(val);
+          });
+
+          requestAnimationFrame(() => {
+            if (cmInstance) cmInstance.refresh();
+          });
+          setTimeout(() => {
+            if (cmInstance) cmInstance.refresh();
+          }, 120);
+        } catch (cmErr) {
+          console.warn("CodeMirror init failed, using built-in syntax editor:", cmErr);
+          cmInstance = null;
+        }
+      }
+
       // Guarantee save before page unload
       window.addEventListener("beforeunload", () => {
         if (state.activeProblemId) {
-          state.userCode[state.activeProblemId] = editor.value;
+          state.userCode[state.activeProblemId] = getEditorValue();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
       });
@@ -2113,7 +2314,7 @@ assert ok2`
       }
 
       const prob = getActiveProblem();
-      const userSolutionCode = document.getElementById("codeEditor").value;
+      const userSolutionCode = getEditorValue();
 
       // Save immediately before running
       state.userCode[prob.id] = userSolutionCode;
@@ -2299,9 +2500,8 @@ json.dumps(results)
     // 7. BACKUP (.JSON) & STANDALONE OFFLINE HTML EXPORT
     // =========================================================================
     function exportJsonBackup() {
-      const editor = document.getElementById("codeEditor");
       if (state.activeProblemId) {
-        state.userCode[state.activeProblemId] = editor.value;
+        state.userCode[state.activeProblemId] = getEditorValue();
         persistStateToStorage();
       }
 
@@ -2360,9 +2560,8 @@ json.dumps(results)
     }
 
     function downloadStandaloneHtml() {
-      const editor = document.getElementById("codeEditor");
       if (state.activeProblemId) {
-        state.userCode[state.activeProblemId] = editor.value;
+        state.userCode[state.activeProblemId] = getEditorValue();
         persistStateToStorage();
       }
 
@@ -2400,6 +2599,9 @@ json.dumps(results)
       } else {
         colEdit.classList.remove("hidden");
         colEdit.classList.add("flex");
+        if (cmInstance) {
+          requestAnimationFrame(() => cmInstance.refresh());
+        }
       }
 
       document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
@@ -2412,7 +2614,9 @@ json.dumps(results)
 
     window.addEventListener("DOMContentLoaded", () => {
       loadStateFromStorage();
-      initEditorBehaviors();
+      if (typeof initEditorBehaviors === "function") {
+        initEditorBehaviors();
+      }
       renderHeaderStats();
       renderProblemSidebar();
       renderActiveProblem();
@@ -2423,10 +2627,9 @@ json.dumps(results)
 
       document.getElementById("resetStarterBtn").addEventListener("click", () => {
         const prob = getActiveProblem();
-        const editor = document.getElementById("codeEditor");
-        editor.value = prob.starter || "";
-        state.userCode[prob.id] = editor.value;
-        syncEditorSyntaxAndLines();
+        const starterCode = prob.starter || "";
+        setEditorValue(starterCode);
+        state.userCode[prob.id] = starterCode;
         persistStateToStorage();
         showToast(`Đã khôi phục code ban đầu bài ${prob.code}`, "info");
       });
